@@ -22,7 +22,7 @@ django-storages[s3]==1.14.6
 django-imagekit==6.1.1
 django-tinymce==5.0.0
 django-autoslug==1.9.9
-django-colorfield
+django-colorfield==0.14.0
 django-money==3.6.2
 django-modeltranslation==0.20.6
 
