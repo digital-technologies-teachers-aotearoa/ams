@@ -58,7 +58,8 @@ An automated check (see [Documentation conventions](../developer/docs-convention
 |---|---|---|---|
 | `SITE_DOMAIN` | ⚪ Optional | `ams.com` | The domain the website is hosted on. Defaults to `ams.com` — set this explicitly for any real deployment. |
 | `SITE_PORT` | ⚪ Optional | `80` | The port number the website is accessible at |
-| `ENVIRONMENT` | 🔴 Required in production | `production` | Unique deployment identifier used to prefix Django cache keys. Set a distinct value for every deployment sharing Redis/Valkey, such as `uat` and `production`. |
+| `ENVIRONMENT` | 🔴 Required in production | `production` | Deployment identifier included in the Django cache key prefix (`ams-<ENVIRONMENT>`). Set a distinct value for every deployment sharing Redis/Valkey, such as `uat` and `production`. |
+| `DATA_STORE_CONNECTION_STRING` | ⚪ Optional | `redis://data-store:6379/0` | Redis- or Valkey-compatible connection URL for Django's shared cache. When set, AMS uses it as the cache backend; when unset, caching is disabled (Django's `DummyCache`). Configure a managed Redis/Valkey URL for production if shared caching is needed. |
 | `POSTGRES_HOST` | 🔴 Required | `postgres` | The hostname of the PostgreSQL database server |
 | `POSTGRES_PORT` | ⚪ Optional | `5432` | The port of the PostgreSQL database server |
 | `POSTGRES_DB` | 🔴 Required | `ams` | The database name of the PostgreSQL database server |

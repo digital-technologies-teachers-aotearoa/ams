@@ -410,26 +410,12 @@ def test_template_tag_uses_two_tier_cache(site, rf):
 
 ### For development
 
-- Use local memory cache (default) for simplicity
-- Cache will reset on server restart (no persistence needed)
+- The local Docker setup connects to Valkey using `DATA_STORE_CONNECTION_STRING=redis://data-store:6379/0`.
+- If `DATA_STORE_CONNECTION_STRING` is unset, Django uses `DummyCache`; values are not cached.
 
 ### For production
 
-**Recommended cache backend: Redis**
-
-```python
-# config/settings/production.py
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        },
-        "KEY_PREFIX": "ams",
-    }
-}
-```
+Set `DATA_STORE_CONNECTION_STRING` to the deployment's Redis- or Valkey-compatible connection URL to enable shared caching. Set `ENVIRONMENT` to a distinct value for each deployment using the same store; Django includes it in the key prefix (`ams-<ENVIRONMENT>`).
 
 **Benefits:**
 

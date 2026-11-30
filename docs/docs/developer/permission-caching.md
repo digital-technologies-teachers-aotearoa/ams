@@ -14,9 +14,9 @@ The `user_has_active_membership` function is likely to be called frequently acro
 
 **How it works**:
 
-- Caches results in Django's configured cache backend (Valkey, Memcached, etc.)
-- Cache key: `user_has_active_membership_{user_id}`
-- Cache duration: 5 minutes (300 seconds)
+- Caches results in Django's configured Redis- or Valkey-compatible backend when `DATA_STORE_CONNECTION_STRING` is set
+- Cache key: `ams:user-active-membership:v1:<user_id>` (with Django's configured key prefix)
+- Cache duration: 1 hour (3,600 seconds)
 - Automatic cache invalidation when memberships change
 
 **Benefits**:
@@ -61,32 +61,23 @@ Cache is automatically invalidated when:
 - A membership is updated (status changes)
 - A membership is deleted
 
-This is handled by Django signals in `ams.utils.cache_signals`.
+This is handled by Django signals in `ams.utils.signals`.
 
 ## Configuration
 
 ### Django cache backend
 
-Ensure your Django settings include a cache configuration:
+The cache backend is configured with environment variables, not a separate settings-file change:
 
-```python
-# settings.py
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': 'redis://127.0.0.1:6379/1',
-    }
-}
-```
+- Set `DATA_STORE_CONNECTION_STRING` to a Redis- or Valkey-compatible URL to enable shared caching.
+- Set `ENVIRONMENT` to a distinct value for each deployment sharing that data store; Django adds it to the cache key prefix to avoid collisions.
+- If `DATA_STORE_CONNECTION_STRING` is unset, AMS uses Django's `DummyCache`, so cached permission checks still query the database.
+
+See [Deployment: environment variables](../hosting/deployment.md#environment-variables) for deployment configuration. The local Docker setup connects to `redis://data-store:6379/0`.
 
 ### Cache timeout adjustment
 
-To change the cache duration, modify the timeout value in `permissions.py`:
-
-```python
-# Cache for 10 minutes instead of 5
-cache.set(cache_key, has_active, 600)
-```
+To change the cache duration, update `USER_ACTIVE_MEMBERSHIP_CACHE_TTL` in `ams/utils/permissions_cache.py`.
 
 ## Performance comparison
 
@@ -106,7 +97,7 @@ if user_has_active_membership(request.user):
     # User has access
     pass
 
-# Request-only cached version (good for development)
+# Request-only cached version (avoids repeated checks within one request)
 if user_has_active_membership_request_cached(request.user):
     # User has access
     pass
@@ -122,7 +113,7 @@ To monitor cache performance, you can check:
 
 ## Best practices
 
-1. **Use the default cached version** in production environments
+1. **Configure `DATA_STORE_CONNECTION_STRING`** in production to use shared caching; without it, the default backend is a no-op.
 2. **Monitor cache hit ratios** to ensure caching is effective
 3. **Consider request-level caching** for development or when data must be very fresh
 4. **Test cache invalidation** to ensure consistency when memberships change
