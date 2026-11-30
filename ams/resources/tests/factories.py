@@ -16,7 +16,7 @@ class ResourceCategoryFactory(factory.django.DjangoModelFactory[ResourceCategory
 
 class ResourceTagFactory(factory.django.DjangoModelFactory[ResourceTag]):
     category = factory.SubFactory(ResourceCategoryFactory)
-    name = factory.Faker("word")
+    name = factory.Sequence(lambda n: f"Tag {n}")
     order = factory.Sequence(lambda n: n)
 
     class Meta:
