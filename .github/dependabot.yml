@@ -58,6 +58,10 @@ updates:
     directory: '/'
     schedule:
       interval: 'daily'
+    ignore:
+      - dependency-name: '*postgres*'
+        versions:
+          - '>= 19.0.0'
     commit-message:
       prefix: 'chore(deps)'
 
