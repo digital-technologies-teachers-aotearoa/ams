@@ -18,7 +18,7 @@
       </p>
     {% endwith %}
     {% for event in filter.qs %}
-      {% include 'events/event_card.html' %}
+      {% include "events/event_card.html" %}
     {% endfor %}
   {% else %}
     <div class="text-center py-5">

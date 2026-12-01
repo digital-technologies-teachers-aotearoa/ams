@@ -5,8 +5,10 @@
      data-bs-theme="{{ self.colour_mode }}">
   {% if self.background_image %}
     {% image self.background_image fill-2000x800 as bg_img %}
+    {# djlint:off H021 #}
     <div class="full-width-section__background full-width-section__background-opacity-{{ self.background_image_opacity }}"
          style="background-image: url('{{ bg_img.url }}')"></div>
+    {# djlint:on H021 #}
   {% endif %}
   <div class="container position-relative z-1 d-flex flex-column gap-3 text-center">
     {% if self.heading %}<h2 class="full-width-section__heading mb-0">{{ self.heading }}</h2>{% endif %}

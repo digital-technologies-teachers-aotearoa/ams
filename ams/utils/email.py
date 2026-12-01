@@ -12,7 +12,7 @@ from django.template.loader import render_to_string
 logger = logging.getLogger(__name__)
 
 
-def send_templated_email(  # noqa: PLR0913
+def send_templated_email(  # noqa: PLR0913, PLR0917
     subject: str,
     template_name: str,
     context: dict[str, Any],

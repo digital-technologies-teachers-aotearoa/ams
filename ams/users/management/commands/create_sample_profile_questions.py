@@ -66,8 +66,8 @@ class Command(management.base.BaseCommand):
                 },
                 "help_text_translations": {
                     "en": (
-                        "Share details about your pet's personality, habits, or "
-                        "anything else",
+                        "Share details about your pet's personality, habits, "
+                        "or anything else"
                     ),
                     "mi": "Tohatohatia ngā taipitopito mō te āhua o tō kararehe",
                 },

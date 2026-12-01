@@ -10,7 +10,9 @@
               {% if self.border_style == "rounded" %}
                 {% image item.image max-300x300 loading="lazy" class="img-fluid rounded-4" %}
               {% elif self.border_style == "circle" %}
-                <div class="circle-responsive">{% image item.image max-300x300 loading="lazy" class="img-fluid" %}</div>
+                <div class="circle-responsive">
+                  {% image item.image max-300x300 loading="lazy" class="img-fluid" %}
+                </div>
               {% else %}
                 {% image item.image max-300x300 loading="lazy" class="img-fluid" %}
               {% endif %}
@@ -18,7 +20,9 @@
               {% if self.border_style == "rounded" %}
                 {% image item.image fill-300x300 loading="lazy" class="img-fluid rounded-4" %}
               {% elif self.border_style == "circle" %}
-                <div class="circle-responsive">{% image item.image fill-300x300 loading="lazy" class="img-fluid" %}</div>
+                <div class="circle-responsive">
+                  {% image item.image fill-300x300 loading="lazy" class="img-fluid" %}
+                </div>
               {% else %}
                 {% image item.image fill-300x300 loading="lazy" class="img-fluid" %}
               {% endif %}

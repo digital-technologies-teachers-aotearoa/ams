@@ -20,7 +20,7 @@
     </h3>
     {% if upcoming_events %}
       {% for event in upcoming_events %}
-        {% include 'events/event_card.html' %}
+        {% include "events/event_card.html" %}
       {% endfor %}
       <div class="d-flex gap-2">
         <a href="{% url 'events:upcoming' %}" class="btn btn-primary">{% trans "View all upcoming events" %}</a>

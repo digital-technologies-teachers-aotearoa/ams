@@ -1,10 +1,8 @@
-{% extends 'admin/base.html' %}
+{% extends "admin/base.html" %}
 
 {% load static %}
 
 {% block extrastyle %}
-  <link rel="stylesheet"
-        type="text/css"
-        href="{% static 'css/django-admin.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/django-admin.css' %}" />
   {{ block.super }}
 {% endblock extrastyle %}

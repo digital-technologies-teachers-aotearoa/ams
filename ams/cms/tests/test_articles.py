@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from http import HTTPStatus
 
 import pytest
@@ -87,7 +87,7 @@ class TestArticlesIndexPage:
         article1 = self.create_article(
             index_page,
             "Oldest Article",
-            now - datetime.timedelta(days=10),
+            now - dt.timedelta(days=10),
         )
         article2 = self.create_article(
             index_page,
@@ -97,7 +97,7 @@ class TestArticlesIndexPage:
         article3 = self.create_article(
             index_page,
             "Middle Article",
-            now - datetime.timedelta(days=5),
+            now - dt.timedelta(days=5),
         )
 
         # Get context
@@ -156,14 +156,14 @@ class TestArticlesIndexPage:
         past_article = self.create_article(
             index_page,
             "Past Article",
-            now - datetime.timedelta(hours=1),
+            now - dt.timedelta(hours=1),
         )
 
         # Create article in the future (should NOT show)
         self.create_article(
             index_page,
             "Future Article",
-            now + datetime.timedelta(hours=1),
+            now + dt.timedelta(hours=1),
         )
 
         # Get context
@@ -185,7 +185,7 @@ class TestArticlesIndexPage:
             self.create_article(
                 index_page,
                 f"Article {i + 1}",
-                now - datetime.timedelta(days=i),
+                now - dt.timedelta(days=i),
             )
 
         # Get context for page 1
@@ -208,7 +208,7 @@ class TestArticlesIndexPage:
             self.create_article(
                 index_page,
                 f"Article {i + 1}",
-                now - datetime.timedelta(days=i),
+                now - dt.timedelta(days=i),
             )
 
         # Test page 1
@@ -244,7 +244,7 @@ class TestArticlesIndexPage:
             self.create_article(
                 index_page,
                 f"Article {i + 1}",
-                now - datetime.timedelta(days=i),
+                now - dt.timedelta(days=i),
             )
 
         # Test with invalid page number
@@ -263,7 +263,7 @@ class TestArticlesIndexPage:
             self.create_article(
                 index_page,
                 f"Article {i + 1}",
-                now - datetime.timedelta(days=i),
+                now - dt.timedelta(days=i),
             )
 
         # Test with page number beyond range
@@ -283,7 +283,7 @@ class TestArticlesIndexPage:
         self.create_article(
             index_page,
             "Test Article 2",
-            now - datetime.timedelta(days=1),
+            now - dt.timedelta(days=1),
         )
 
         response = self.client.get(index_page.url)
@@ -338,7 +338,7 @@ class TestArticlePage:
         assert article.title == "Test Article"
         assert article.summary == "This is a test article summary"
         assert article.author == "Test Author"
-        assert isinstance(article.publication_date, datetime.datetime)
+        assert isinstance(article.publication_date, dt.datetime)
 
     def test_article_page_only_under_articles_index(self):
         """Test that ArticlePage can only be created under ArticlesIndexPage."""

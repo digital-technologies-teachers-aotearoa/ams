@@ -152,8 +152,10 @@ class Command(management.base.BaseCommand):
         article_body = [
             (
                 "paragraph_block",
-                f"<p>{prefix}This is a sample article created for "
-                "demonstration purposes.</p>",
+                (
+                    f"<p>{prefix}This is a sample article created for "
+                    "demonstration purposes.</p>"
+                ),
             ),
         ]
 
@@ -279,17 +281,21 @@ class Command(management.base.BaseCommand):
                         [
                             (
                                 "paragraph_block",
-                                f"<p><strong>{prefix}Left column</strong> — "
-                                "2-equal layout. Both columns share "
-                                "the width equally.</p>",
+                                (
+                                    f"<p><strong>{prefix}Left column</strong> — "
+                                    "2-equal layout. Both columns share "
+                                    "the width equally.</p>"
+                                ),
                             ),
                         ],
                         [
                             (
                                 "paragraph_block",
-                                f"<p><strong>{prefix}Right column</strong> — "
-                                "2-equal layout. This is the second "
-                                "equal-width column.</p>",
+                                (
+                                    f"<p><strong>{prefix}Right column</strong> — "
+                                    "2-equal layout. This is the second "
+                                    "equal-width column.</p>"
+                                ),
                             ),
                         ],
                     ],
@@ -303,18 +309,23 @@ class Command(management.base.BaseCommand):
                         [
                             (
                                 "paragraph_block",
-                                f"<p><strong>{prefix}Wide column (2/3)</strong> — "
-                                "2-thirds-1-third layout. This column "
-                                "takes two thirds of the width, ideal "
-                                "for main content.</p>",
+                                (
+                                    f"<p><strong>{prefix}Wide column (2/3)</strong> — "
+                                    "2-thirds-1-third layout. This column "
+                                    "takes two thirds of the width, ideal "
+                                    "for main content.</p>"
+                                ),
                             ),
                         ],
                         [
                             (
                                 "paragraph_block",
-                                f"<p><strong>{prefix}Narrow column (1/3)</strong> — "
-                                "Sidebar width. Use for supplementary "
-                                "content.</p>",
+                                (
+                                    f"<p><strong>{prefix}Narrow column "
+                                    "(1/3)</strong> — "
+                                    "Sidebar width. Use for supplementary "
+                                    "content.</p>"
+                                ),
                             ),
                         ],
                     ],
@@ -638,9 +649,11 @@ class Command(management.base.BaseCommand):
                             ),
                             (
                                 "paragraph_block",
-                                f"<p>{prefix}Content for the first "
-                                "equal-width column inside a "
-                                "ColumnsBlock.</p>",
+                                (
+                                    f"<p>{prefix}Content for the first "
+                                    "equal-width column inside a "
+                                    "ColumnsBlock.</p>"
+                                ),
                             ),
                         ],
                         [
@@ -654,9 +667,11 @@ class Command(management.base.BaseCommand):
                             ),
                             (
                                 "paragraph_block",
-                                f"<p>{prefix}Content for the second "
-                                "equal-width column inside a "
-                                "ColumnsBlock.</p>",
+                                (
+                                    f"<p>{prefix}Content for the second "
+                                    "equal-width column inside a "
+                                    "ColumnsBlock.</p>"
+                                ),
                             ),
                         ],
                     ],
@@ -678,9 +693,11 @@ class Command(management.base.BaseCommand):
                             ),
                             (
                                 "paragraph_block",
-                                f"<p>{prefix}This wide column demonstrates "
-                                "the 2/3 portion of a 2-thirds-1-third "
-                                "layout.</p>",
+                                (
+                                    f"<p>{prefix}This wide column demonstrates "
+                                    "the 2/3 portion of a 2-thirds-1-third "
+                                    "layout.</p>"
+                                ),
                             ),
                         ],
                         [

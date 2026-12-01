@@ -1,6 +1,6 @@
 # ruff: noqa: S106
 
-import datetime
+import datetime as dt
 from http import HTTPStatus
 
 import pytest
@@ -84,15 +84,15 @@ class TestContentPageVisibility:
         option = MembershipOption.objects.create(
             name="Test Option",
             type=MembershipOptionType.INDIVIDUAL,
-            duration=datetime.timedelta(days=365),
+            duration=dt.timedelta(days=365),
             cost=0,
         )
-        now = datetime.datetime.now(tz=datetime.UTC)
+        now = dt.datetime.now(tz=dt.UTC)
         IndividualMembership.objects.create(
             user=user,
             membership_option=option,
-            start_date=(now - datetime.timedelta(days=1)).date(),
-            expiry_date=(now + datetime.timedelta(days=10)).date(),
+            start_date=(now - dt.timedelta(days=1)).date(),
+            expiry_date=(now + dt.timedelta(days=10)).date(),
             created_datetime=now,
             approved_datetime=now,
         )

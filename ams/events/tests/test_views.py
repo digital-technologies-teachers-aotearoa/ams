@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from http import HTTPStatus
 
 import pytest
@@ -31,11 +31,11 @@ class TestHomeView:
 
     def test_map_location_date_format(self, client):
         location = LocationFactory()
-        start = timezone.now() + datetime.timedelta(days=10)
+        start = timezone.now() + dt.timedelta(days=10)
         EventFactory(
             locations=[location],
             start=start,
-            end=start + datetime.timedelta(days=1),
+            end=start + dt.timedelta(days=1),
         )
         response = client.get("/en/events/")
         event_date = response.context["map_locations"][0]["events"][0]["date"]
@@ -101,11 +101,11 @@ class TestHomeView:
     @pytest.mark.skip(reason="Te Reo Māori translation required")
     def test_map_location_date_uses_active_language(self, rf):
         location = LocationFactory()
-        start = datetime.datetime(2026, 7, 15, 0, 0, 0, tzinfo=datetime.UTC)
+        start = dt.datetime(2026, 7, 15, 0, 0, 0, tzinfo=dt.UTC)
         EventFactory(
             locations=[location],
             start=start,
-            end=start + datetime.timedelta(days=1),
+            end=start + dt.timedelta(days=1),
         )
         request = rf.get("/en/events/")
         view = HomeView()

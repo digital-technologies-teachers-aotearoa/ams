@@ -1,9 +1,3 @@
-<{{ self.size }} class="mb-0
-{% if self.alignment == 'center' %}
-  text-center
-{% else %}
-  text-start
-{% endif %}
-">
-{{ self.heading_text }}
+<{{ self.size }} class="mb-0 {% if self.alignment == 'center' %} text-center {% else %} text-start {% endif %}">
+  {{ self.heading_text }}
 </{{ self.size }}>

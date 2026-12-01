@@ -1,7 +1,9 @@
 {% if not no_link %}
   <a href="{% url 'resources:search' %}?tag={{ tag.pk }}"
      class="text-decoration-none">
-  {% endif %}
-  <span class="badge {% if not tag.effective_colour %}text-bg-light border{% endif %}"
-        {% if tag.effective_colour %}style="{{ tag.style_attrs }}"{% endif %}>{{ tag.abbreviation|default:tag.name }}</span>
-  {% if not no_link %}</a>{% endif %}
+{% endif %}
+{# djlint:off H021 #}
+<span class="badge {% if not tag.effective_colour %}text-bg-light border{% endif %}"
+      {% if tag.effective_colour %}style="{{ tag.style_attrs }}"{% endif %}>{{ tag.abbreviation|default:tag.name }}</span>
+{# djlint:on H021 #}
+{% if not no_link %}</a>{% endif %}

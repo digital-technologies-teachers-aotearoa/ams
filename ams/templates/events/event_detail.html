@@ -49,7 +49,7 @@
            role="button">{{ event.get_registration_type_display }}</a>
       {% endif %}
       {% if event.registration_type == event.RegistrationType.INVITE_ONLY %}
-        <button class="btn btn-secondary d-block btn-lg mb-3" role="button" disabled>
+        <button class="btn btn-secondary d-block btn-lg mb-3" type="button" disabled>
           {{ event.get_registration_type_display }}
         </button>
       {% endif %}

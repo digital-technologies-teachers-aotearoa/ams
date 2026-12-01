@@ -34,7 +34,7 @@
                 <li class="page-item active" aria-current="page">
                   <span class="page-link">{{ num }}</span>
                 </li>
-              {% elif num > articles.number|add:'-3' and num < articles.number|add:'3' %}
+              {% elif num > articles.number|add:"-3" and num < articles.number|add:"3" %}
                 <li class="page-item">
                   <a class="page-link" href="?page={{ num }}">{{ num }}</a>
                 </li>

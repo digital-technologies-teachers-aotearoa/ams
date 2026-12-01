@@ -12,7 +12,7 @@ fi
 
 # First, wait for the PostgreSQL port to be available
 echo "Waiting for PostgreSQL to be available at ${POSTGRES_HOST}:${POSTGRES_PORT}..."
-wait-for-it "${POSTGRES_HOST}:${POSTGRES_PORT}" -t 30
+wait-for-it "${POSTGRES_HOST}:${POSTGRES_PORT}" -t 120
 
 echo "PostgreSQL port is open, verifying database is ready..."
 
@@ -23,7 +23,7 @@ import sys
 import time
 import os
 
-max_attempts = 30
+max_attempts=120
 attempt = 0
 
 # Get connection parameters from environment

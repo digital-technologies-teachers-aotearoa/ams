@@ -1,5 +1,5 @@
 import csv
-import datetime
+import datetime as dt
 from io import StringIO
 
 import pytest
@@ -653,7 +653,7 @@ class TestExportUsersCsv:
         """Test date_joined and last_login use expected format."""
         admin = UserAdmin(User, admin_site)
 
-        known_date = datetime.datetime(2025, 3, 15, 10, 30, 45, tzinfo=datetime.UTC)
+        known_date = dt.datetime(2025, 3, 15, 10, 30, 45, tzinfo=dt.UTC)
         user = UserFactory(date_joined=known_date, last_login=known_date)
 
         request = request_factory.get("/")

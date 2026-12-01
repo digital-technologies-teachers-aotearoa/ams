@@ -348,7 +348,7 @@ class TestXeroBillingServiceInvoiceManagement:
     """Tests for invoice creation and management."""
 
     @patch("ams.billing.providers.xero.service.AccountingApi")
-    def test_create_invoice(  # noqa: PLR0913
+    def test_create_invoice(  # noqa: PLR0913, PLR0917
         self,
         mock_accounting_api_class,
         xero_service,

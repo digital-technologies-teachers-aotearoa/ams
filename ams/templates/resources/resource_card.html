@@ -21,10 +21,12 @@
             {% if entities or users %}
               <span class="visually-hidden">{% trans "Authors" %}:</span>
               {% for entity in entities %}
-                <span class="resource-card__author" title="{% trans 'Organisation' %}">{% icon "building" %}{{ entity.name }}</span>
+                <span class="resource-card__author"
+                      title="{% trans 'Organisation' %}">{% icon "building" %}{{ entity.name }}</span>
               {% endfor %}
               {% for user in users %}
-                <span class="resource-card__author" title="{% trans 'Person' %}">{% icon "person" %}{{ user.get_full_name|default:user.email }}</span>
+                <span class="resource-card__author"
+                      title="{% trans 'Person' %}">{% icon "person" %}{{ user.get_full_name|default:user.email }}</span>
               {% endfor %}
             {% endif %}
           {% endwith %}

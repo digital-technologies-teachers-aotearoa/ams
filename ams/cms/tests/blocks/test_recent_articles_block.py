@@ -1,6 +1,6 @@
 """Tests for RecentArticlesBlock."""
 
-import datetime
+import datetime as dt
 
 import pytest
 from django.utils import timezone
@@ -36,7 +36,7 @@ def setup_articles(db):
         article = ArticlePage(
             title=f"Article {i + 1}",
             slug=f"article-{i + 1}",
-            publication_date=now - datetime.timedelta(days=i),
+            publication_date=now - dt.timedelta(days=i),
             summary=f"Summary for article {i + 1}",
             author=f"Author {i + 1}",
             body=[],
@@ -158,7 +158,7 @@ class TestRecentArticlesBlock:
         future_article = ArticlePage(
             title="Future Article",
             slug="future-article",
-            publication_date=now + datetime.timedelta(hours=2),
+            publication_date=now + dt.timedelta(hours=2),
             summary="This is in the future",
             author="Test Author",
             body=[],

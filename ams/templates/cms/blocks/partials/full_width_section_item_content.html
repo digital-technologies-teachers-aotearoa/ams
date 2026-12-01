@@ -2,11 +2,15 @@
 
 {% if item.background_image %}
   {% image item.background_image fill-400x400 as item_bg_img %}
+  {# djlint:off H021 #}
   <div class="full-width-section__item-background full-width-section__item-background-opacity-{{ item.background_image_opacity }}"
        style="background-image: url('{{ item_bg_img.url }}')"></div>
+  {# djlint:on H021 #}
 {% else %}
+  {# djlint:off H021 #}
   <div class="full-width-section__item-background full-width-section__item-background-opacity-100"
        style="background-color: {{ item.background_colour }}"></div>
+  {# djlint:on H021 #}
 {% endif %}
 <div class="full-width-section__item-content position-relative z-1">
   {% if item.text %}<div class="full-width-section__item-text">{{ item.text }}</div>{% endif %}

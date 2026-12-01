@@ -2,9 +2,9 @@
 
 <figure class="figure text-center mb-0 d-flex flex-column gap-2">
   {% if self.image_scaling == "fit" %}
-    {% if self.border_style == 'rounded' %}
+    {% if self.border_style == "rounded" %}
       {% image self.image height-1000 loading="lazy" class="figure-img img-fluid mb-0 rounded-4" %}
-    {% elif self.border_style == 'circle' %}
+    {% elif self.border_style == "circle" %}
       <div class="circle-responsive">
         {% image self.image height-1000 loading="lazy" class="figure-img img-fluid mb-0" %}
       </div>
@@ -12,9 +12,9 @@
       {% image self.image height-1000 loading="lazy" class="figure-img img-fluid mb-0" %}
     {% endif %}
   {% else %}
-    {% if self.border_style == 'rounded' %}
+    {% if self.border_style == "rounded" %}
       {% image self.image fill-1000x1000 loading="lazy" class="figure-img img-fluid mb-0 rounded-4" %}
-    {% elif self.border_style == 'circle' %}
+    {% elif self.border_style == "circle" %}
       <div class="circle-responsive">
         {% image self.image fill-1000x1000 loading="lazy" class="figure-img img-fluid mb-0" %}
       </div>

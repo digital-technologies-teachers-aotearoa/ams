@@ -139,7 +139,7 @@ from ams.utils.permissions import user_has_active_membership_request_cached
 from ams.utils.crispy_forms import Cancel
 
 # In your FormHelper layout:
-Cancel(url=reverse('app:view_name'))  # Custom URL
+Cancel(url=reverse("app:view_name"))  # Custom URL
 Cancel()  # Defaults to root_redirect
 ```
 

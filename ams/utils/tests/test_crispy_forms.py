@@ -138,7 +138,7 @@ class TestProfileFieldWithBadges:
         profile_field = profile_field_factory(counts_toward_completion=True)
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         # Badge should be in the label
         assert '<span class="badge bg-primary">Recommended</span>' in str(label)
@@ -163,7 +163,7 @@ class TestProfileFieldWithBadges:
         profile_field = profile_field_factory(counts_toward_completion=True)
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(form, layout_obj)
+        _rendered, label = self._render_field_to_html(form, layout_obj)
 
         # Should not show Recommended badge because field is required
         assert "Recommended" not in str(label)
@@ -178,7 +178,7 @@ class TestProfileFieldWithBadges:
         profile_field = profile_field_factory(counts_toward_completion=False)
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         assert "Recommended" not in str(label)
 
@@ -191,7 +191,7 @@ class TestProfileFieldWithBadges:
         profile_field = profile_field_factory(is_required_for_membership=True)
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         assert (
             '<span class="badge bg-warning text-dark">Required for membership</span>'
@@ -209,7 +209,7 @@ class TestProfileFieldWithBadges:
         profile_field = profile_field_factory(is_required_for_membership=False)
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         assert "Required for membership" not in str(label)
 
@@ -225,7 +225,7 @@ class TestProfileFieldWithBadges:
         )
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         assert '<span class="badge bg-primary">Recommended</span>' in str(label)
         assert (
@@ -246,7 +246,7 @@ class TestProfileFieldWithBadges:
         )
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         assert "Recommended" not in str(label)
         assert "Required for membership" not in str(label)
@@ -257,12 +257,12 @@ class TestProfileFieldWithBadges:
         """Test that field renders without badges when profile_field is None."""
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=None)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         assert "Recommended" not in str(label)
         assert "Required for membership" not in str(label)
         # Should still render the field
-        assert 'name="test_field"' in rendered
+        assert 'name="test_field"' in _rendered
 
     def test_label_preserved_when_no_badges(
         self,
@@ -276,7 +276,7 @@ class TestProfileFieldWithBadges:
         )
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         # Label should be unchanged (no badges added)
         assert label == "Test Field"
@@ -291,7 +291,7 @@ class TestProfileFieldWithBadges:
         profile_field = profile_field_factory(counts_toward_completion=True)
         layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
 
-        rendered, label = self._render_field_to_html(simple_form, layout_obj)
+        _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         # Label should contain both original text and badge HTML
         assert "Test Field" in str(label)
@@ -378,7 +378,7 @@ class TestProfileFieldWithBadges:
 
         # Render with Māori language
         with override("mi"):
-            rendered, label = self._render_field_to_html(simple_form, layout_obj)
+            _rendered, label = self._render_field_to_html(simple_form, layout_obj)
 
         # Badge text should be translated (checking for badge HTML structure)
         # The gettext function will translate if translations exist, otherwise fallback
