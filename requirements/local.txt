@@ -7,7 +7,7 @@ psycopg[c]==3.3.9  # https://github.com/psycopg/psycopg
 # Testing
 # ------------------------------------------------------------------------------
 mypy==2.4.1  # https://github.com/python/mypy
-django-stubs[compatible-mypy]==6.1.2  # https://github.com/typeddjango/django-stubs
+django-stubs[compatible-mypy]==6.1.3  # https://github.com/typeddjango/django-stubs
 pytest==9.2.0  # https://github.com/pytest-dev/pytest
 pytest-sugar==1.1.1  # https://github.com/Teemu/pytest-sugar
 
@@ -15,7 +15,7 @@ pytest-sugar==1.1.1  # https://github.com/Teemu/pytest-sugar
 # ------------------------------------------------------------------------------
 ruff==0.17.6  # https://github.com/astral-sh/ruff
 coverage==7.18.0  # https://github.com/nedbat/coveragepy
-djlint==1.54.2  # https://github.com/Riverside-Healthcare/djLint
+djlint==1.54.5  # https://github.com/Riverside-Healthcare/djLint
 pre-commit==4.7.0  # https://github.com/pre-commit/pre-commit
 
 # Django
