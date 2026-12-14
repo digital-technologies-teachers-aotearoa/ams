@@ -9,9 +9,9 @@
     "leaflet.markercluster": "1.5.3"
   },
   "devDependencies": {
-    "@babel/core": "8.1.2",
-    "@babel/preset-env": "8.0.7",
-    "autoprefixer": "10.6.2",
+    "@babel/core": "8.1.4",
+    "@babel/preset-env": "8.1.4",
+    "autoprefixer": "10.7.1",
     "babel-jest": "30.5.2",
     "browser-sync": "3.0.4",
     "gulp-concat": "2.6.1",
@@ -30,7 +30,7 @@
     "node-sass-tilde-importer": "1.0.2",
     "pixrem": "5.0.0",
     "playwright": "1.65.1",
-    "postcss": "8.5.33",
+    "postcss": "8.5.34",
     "sass": "1.108.2"
   },
   "engines": {
