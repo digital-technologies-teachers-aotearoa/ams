@@ -14,11 +14,9 @@
     "autoprefixer": "10.6.2",
     "babel-jest": "30.5.2",
     "browser-sync": "3.0.4",
-    "gulp-concat": "2.6.1",
     "cssnano": "9.9.0",
     "gulp": "5.0.1",
-    "gulp-imagemin": "9.2.0",
-    "gulp-mjml": "4.0.2",
+    "gulp-concat": "2.6.1",
     "gulp-plumber": "1.2.1",
     "gulp-postcss": "10.0.0",
     "gulp-rename": "2.1.0",
@@ -26,15 +24,23 @@
     "gulp-uglify-es": "3.0.0",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
-    "mjml": "4.15.3",
+    "mjml": "5.4.1",
     "node-sass-tilde-importer": "1.0.2",
-    "pixrem": "5.0.0",
     "playwright": "1.65.1",
     "postcss": "8.5.33",
     "sass": "1.108.2"
   },
   "engines": {
     "node": "26"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "css-what": "8.1.0",
+    "follow-redirects": "1.16.2",
+    "glob": "15.0.5",
+    "minimatch": "11.0.13",
+    "terser": "5.51.3",
+    "uuid": "11.1.1"
   },
   "browserslist": [
     "last 2 versions"

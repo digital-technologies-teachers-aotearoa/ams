@@ -5,7 +5,7 @@
 // Gulp and package
 import { src, dest, parallel, series, task, watch } from 'gulp';
 import pjson from './package.json' with { type: 'json' };
-import { mkdirSync } from 'fs';
+import { mkdirSync, readFileSync } from 'fs';
 import { Transform } from 'stream';
 
 // Plugins
@@ -14,9 +14,7 @@ import browserSyncLib from 'browser-sync';
 import concat from 'gulp-concat';
 import tildeImporter from 'node-sass-tilde-importer';
 import cssnano from 'cssnano';
-import mjmlGulp from 'gulp-mjml';
 import mjmlEngine from 'mjml';
-import pixrem from 'pixrem';
 import plumber from 'gulp-plumber';
 import postcss from 'gulp-postcss';
 import rename from 'gulp-rename';
@@ -65,7 +63,6 @@ function styles() {
 
   const processCss = [
     autoprefixer(), // adds vendor prefixes
-    pixrem(), // add fallbacks for rem units
   ];
 
   const minifyCss = [
@@ -168,14 +165,6 @@ function copyLeafletImages() {
   );
 }
 
-// Image compression
-async function imgCompression() {
-  const imagemin = (await import('gulp-imagemin')).default;
-  return src(`${paths.images}/*`, { encoding: false })
-    .pipe(imagemin()) // Compresses PNG, JPEG, GIF and SVG images
-    .pipe(dest(paths.images));
-}
-
 // Copy all Bootstrap icons
 function copyIcons() {
   // Ensure output directory exists
@@ -208,10 +197,18 @@ function mjml() {
   return src([`${paths.app}/**/*.mjml`, `!${paths.app}/**/_*.mjml`])
     .pipe(plumber()) // Checks for errors
     .pipe(
-      mjmlGulp(mjmlEngine, {
-        validationLevel: 'strict',
+      new Transform({
+        objectMode: true,
+        async transform(file, encoding, callback) {
+          const result = await mjmlEngine(readFileSync(file.path, 'utf8'), {
+            validationLevel: 'strict',
+          });
+          file.contents = Buffer.from(result.html);
+          callback(null, file);
+        },
       })
     )
+    .pipe(rename({ extname: '.html' }))
     .pipe(prependDjangoTags()) // Add Django template tags
     .pipe(
       dest((file) => {
@@ -263,7 +260,6 @@ const build = parallel(
   leafletVendorScripts,
   leafletStyles,
   copyLeafletImages,
-  imgCompression,
   copyIcons,
   mjml
 );
