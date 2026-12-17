@@ -6,7 +6,7 @@
     "bootstrap": "5.3.9",
     "bootstrap-icons": "1.13.2",
     "leaflet": "1.9.4",
-    "leaflet.markercluster": "1.5.3"
+    "leaflet.markercluster": "2.0.0"
   },
   "devDependencies": {
     "@babel/core": "8.1.5",
