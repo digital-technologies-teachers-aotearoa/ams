@@ -9,7 +9,7 @@ python /app/manage.py collectstatic --noinput
 echo "[START-WEB] Static files collected successfully"
 
 echo "[START-WEB] Starting gunicorn..."
-exec /usr/local/bin/gunicorn config.wsgi \
+exec gunicorn config.wsgi \
   --bind 0.0.0.0:5000 \
   --workers 2 \
   --threads 1 \

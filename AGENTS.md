@@ -72,11 +72,14 @@ docker compose -f docker-compose.yml run --rm django <command>
 | Create superuser     | `docker compose run --rm django python manage.py createsuperuser`                           |
 | View logs            | `docker-compose logs -f django`                                                             |
 | Restart service      | `docker-compose restart <service>`                                                          |
+| Add Python package   | `docker-compose exec django uv add "<package>==<version>"`                                  |
+| Add npm package      | `docker-compose exec node npm install --save-exact <package>@<version>`                     |
 
 **IMPORTANT:**
 
 - No need to `cd /app` - terminal defaults there
-- Virtual environment already exists - don't create one
+- Virtual environment already exists at `/opt/venv` - don't create one
+- Python dependencies are managed with uv, not pip - commit `uv.lock` with `pyproject.toml` (see `docs/docs/developer/dependencies.md`)
 - For debugging, use Django shell to load valid settings
 
 ## Step-by-Step Workflow for Code Changes

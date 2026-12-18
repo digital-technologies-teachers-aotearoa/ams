@@ -118,6 +118,7 @@ services:
       dockerfile: ./compose/local/docs/Dockerfile
     image: ams_docs
     container_name: ams_docs
+    init: true
     ports:
       - '8001:8000'
     volumes:

@@ -75,10 +75,10 @@ updates:
     commit-message:
       prefix: 'chore(deps)'
 
-  # Enable version updates for Python/Pip
-  - package-ecosystem: 'pip'
-    # Look for a `requirements.txt` in the `root` directory
-    # also 'setup.cfg', '.python-version' and 'requirements/*.txt'
+  # Enable version updates for Python/uv
+  - package-ecosystem: 'uv'
+    # Look for `pyproject.toml` and `uv.lock` in the `root` directory. This doesn't
+    # update `build-constraint-dependencies`: see docs/docs/developer/dependencies.md
     directory: '/'
     # Every weekday
     schedule:
