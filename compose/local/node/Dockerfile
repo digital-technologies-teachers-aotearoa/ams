@@ -1,4 +1,4 @@
-FROM docker.io/node:26.15-bookworm-slim
+FROM docker.io/node:26.15-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e
 
 # Allow conditional user setting (default to node, can override with --build-arg RUN_USER=root)
 ARG RUN_USER=node
@@ -11,9 +11,11 @@ RUN chown -R node:node /app
 # Switch to non-root user
 USER node
 
-COPY --chown=node:node ./package.json /app
+COPY --chown=node:node ./package.json ./package-lock.json /app/
 
-RUN npm install && npm cache clean --force
+# The checksums let entrypoint.sh detect when node_modules is out of date.
+RUN npm ci && npm cache clean --force \
+  && sha256sum package.json package-lock.json > node_modules/.installed-checksums
 
 # Chromium + its OS-level dependencies, for the docs screenshot suite (docs/screenshots/)
 USER root

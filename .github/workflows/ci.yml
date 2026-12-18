@@ -58,6 +58,7 @@ jobs:
           set: |
             django.cache-from=type=gha,scope=django-cached-tests
             django.cache-to=type=gha,scope=django-cached-tests,mode=max
+            django.args.RUN_USER=root
             node.cache-from=type=gha,scope=node-cached-tests
             node.cache-to=type=gha,scope=node-cached-tests,mode=max
             node.args.RUN_USER=root
@@ -120,8 +121,9 @@ jobs:
         with:
           persist-credentials: false
 
+      # Run as the runner's user, as the image's user can't write to the checkout
       - name: Build MkDocs documentation
-        run: docker compose run --rm docs build
+        run: docker compose run --rm --user "$(id -u):$(id -g)" docs build
 
   publish-image:
     name: Build and push image
@@ -232,8 +234,9 @@ jobs:
         with:
           persist-credentials: false
 
+      # Run as the runner's user, as the image's user can't write to the checkout
       - name: Build MkDocs documentation
-        run: docker compose run --rm docs build
+        run: docker compose run --rm --user "$(id -u):$(id -g)" docs build
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
