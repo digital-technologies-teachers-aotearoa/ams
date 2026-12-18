@@ -81,6 +81,7 @@ nav:
   - Developing AMS:
       - developer/index.md
       - developer/contributing.md
+      - developer/dependencies.md
       - developer/docs-conventions.md
       - developer/feature-flags.md
       - developer/resources.md

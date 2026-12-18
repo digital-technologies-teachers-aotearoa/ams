@@ -3,23 +3,26 @@
 # ---------------------------------------------------------------------------------
 # Overview of stages:
 # 1. client-builder      : Uses a Node image to install JS dependencies and build static assets.
-# 2. python (base alias) : Shared slim Python base image (Bookworm) to avoid repetition.
-# 3. python-build-stage  : Installs build tooling and produces cached wheels for Python deps.
-# 4. python-run-stage    : Final runtime image: installs wheels, adds system/runtime deps, copies
-#                          application code and built assets, sets up a non-root user, and defines
-#                          the container entrypoint.
+# 2. uv                  : Provides the uv binary. Never part of the final image.
+# 3. python (base alias) : Shared slim Python base image (Trixie) to avoid repetition.
+# 4. python-build-stage  : Installs build tooling and creates the Python virtual environment.
+# 5. python-run-stage    : Final runtime image: copies the virtual environment, adds system/runtime
+#                          deps, copies application code and built assets, sets up a non-root user,
+#                          and defines the container entrypoint.
 #
 # Why this structure?
 # - Smaller final image: build dependencies (gcc, headers) stay only in the build stage.
-# - Better layer caching: wheels are built separately so most rebuilds reuse them unless
-#   requirements change.
+# - Better layer caching: dependencies are installed separately so most rebuilds reuse them unless
+#   uv.lock changes.
 # - Faster deployments: compiling assets & dependencies happens once per change set.
-# - Security: final image runs as an unprivileged 'django' user and excludes build toolchain.
+# - Security: final image runs as an unprivileged 'django' user and excludes the build toolchain,
+#   uv and pip.
 #
-# Wheel strategy:
-#   We first COPY the requirements directory, then run `pip wheel` to pre-build wheels for every
-#   dependency (and sub-dependency). In the final stage we install from those wheels using
-#   --no-index so no network access is required during the runtime image build.
+# Pinning strategy:
+#   Base images are pinned by digest. Dependabot only updates images in FROM lines, so uv gets its
+#   own stage rather than using `COPY --from=<image>`.
+#   Python packages are installed from uv.lock and JS packages from package-lock.json. Both verify a
+#   hash for every package, and the build fails if the lockfile is out of date.
 #
 # Static assets:
 #   Node builds front-end assets (e.g. via npm run build) in the client-builder stage; the built
@@ -34,43 +37,50 @@
 #   executable. ENTRYPOINT launches the primary orchestration script.
 #
 # Environment variables:
-#   BUILD_ENV controls which requirements file to use (e.g. production.txt). PYTHONUNBUFFERED and
-#   PYTHONDONTWRITEBYTECODE are set for predictable logging and to avoid .pyc creation.
+#   PYTHONUNBUFFERED and PYTHONDONTWRITEBYTECODE are set for predictable logging and to avoid .pyc
+#   creation. PATH puts the virtual environment first, so `python` and `gunicorn` resolve to it.
 #
 # Rebuild triggers (cache busting hints):
-#   - Changes to package.json => re-run npm install + asset build.
-#   - Changes to any requirements/*.txt => rebuild wheels layer.
+#   - Changes to package.json or package-lock.json => re-run npm ci + asset build.
+#   - Changes to pyproject.toml or uv.lock => rebuild virtual environment layer.
 #   - Changes to application code => only final copy layer invalidated.
 #
 ###################################################################################################
 
 # ---- Stage 1: Frontend asset build (Node) -------------------------------------------------------
-FROM docker.io/node:24.6-bookworm-slim AS client-builder
+FROM docker.io/node:24.6-bookworm-slim@sha256:9b741b28148b0195d62fa456ed84dd6c953c1f17a3761f3e6e6797a754d9edff AS client-builder
 
 ARG APP_HOME=/app
 WORKDIR ${APP_HOME}
 
-COPY ./package.json ${APP_HOME}
-# Install JS dependencies; cache will be reused unless package.json changes.
-RUN npm install && npm cache clean --force
+COPY ./package.json ./package-lock.json ${APP_HOME}/
+# Install JS dependencies; cache will be reused unless package.json or the lockfile changes.
+RUN npm ci && npm cache clean --force
 COPY . ${APP_HOME}
 # Produce production-grade static assets (e.g. minified JS/CSS)
 RUN npm run build
+
+# ---- uv (Python package installer), used by the build stage only --------------------------------
+FROM ghcr.io/astral-sh/uv:0.13.14@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8 AS uv
 
 ###################################################################################################
 # Base Python image alias (shared between build & run stages) -------------------------------------
 # Using a single alias lets us pin the version once and reuse it for consistency.
 ###################################################################################################
-FROM docker.io/python:3.13.18-slim-trixie AS python
+FROM docker.io/python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS python
 
 ###################################################################################################
 # ---- Stage 2: Python build stage ---------------------------------------------------------------
-# Installs compilation toolchain & headers needed to build wheels for all dependencies.
-# All heavy build artifacts remain in this stage; only final wheels are copied forward.
+# Installs compilation toolchain & headers needed to build dependencies without a wheel.
+# All heavy build artifacts remain in this stage; only the virtual environment is copied forward.
 ###################################################################################################
 FROM python AS python-build-stage
 
-ARG BUILD_ENVIRONMENT=production
+# Use the Python from the pinned base image; never download another one.
+ENV UV_PYTHON_DOWNLOADS=never
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+
+COPY --from=uv /uv /usr/local/bin/uv
 
 # Install system packages required solely for building Python dependencies.
 RUN apt-get update && apt-get install --no-install-recommends -y \
@@ -79,27 +89,26 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   # psycopg dependencies
   libpq-dev
 
-# Copy requirements directory (contains production.txt etc.) early for layer caching.
-COPY ./requirements .
+# Copy only the dependency definitions, early, for layer caching.
+WORKDIR /build
+COPY ./pyproject.toml ./uv.lock ./
 
-# Build wheels for all direct + transitive dependencies; later we install without network access.
-RUN pip wheel --wheel-dir /usr/src/app/wheels \
-  -r ${BUILD_ENVIRONMENT}.txt
+# Bytecode is compiled here as the runtime user can't write to the virtual environment.
+RUN uv sync --locked --no-dev --group production --require-build-hashes --compile-bytecode
 
 
 ###################################################################################################
 # ---- Stage 3: Python runtime stage -------------------------------------------------------------
-# Lightweight final image: installs only runtime system packages, Python wheels, application code
-# and built static assets. Creates non-root user 'django'.
+# Lightweight final image: installs only runtime system packages, the virtual environment,
+# application code and built static assets. Creates non-root user 'django'.
 ###################################################################################################
 FROM python AS python-run-stage
 
-ARG BUILD_ENVIRONMENT=production
 ARG APP_HOME=/app
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
-ENV BUILD_ENV=${BUILD_ENVIRONMENT}
+ENV PATH=/opt/venv/bin:$PATH
 
 WORKDIR ${APP_HOME}
 
@@ -109,9 +118,10 @@ RUN addgroup --system django \
 
 
 # Install runtime system dependencies only (no build-essential here for smaller, safer image)
-RUN apt-get update && apt-get install --no-install-recommends -y \
+# `upgrade` picks up Debian security fixes released since the base image was built.
+RUN apt-get update && apt-get upgrade -y && apt-get install --no-install-recommends -y \
   # psycopg dependencies
-  libpq-dev \
+  libpq5 \
   # Translations dependencies
   gettext \
   # entrypoint
@@ -120,12 +130,14 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && rm -rf /var/lib/apt/lists/*
 
-# Copy built dependency wheels from the build stage.
-COPY --from=python-build-stage /usr/src/app/wheels /wheels/
+# Remove pip (and the copy bundled for ensurepip), as nothing is installed at runtime and its
+# vendored packages can have vulnerabilities of their own.
+RUN pip uninstall --yes --root-user-action=ignore pip \
+  && rm -r /usr/local/lib/python3.*/ensurepip
 
-# Install Python dependencies from local wheels, then remove wheels to save space.
-RUN pip install --no-cache-dir --no-index --find-links=/wheels/ /wheels/* \
-  && rm -rf /wheels/
+# Copy the virtual environment from the build stage. It stays owned by root, so the application
+# can't modify its own dependencies.
+COPY --from=python-build-stage /opt/venv /opt/venv
 
 
 # Copy and prepare entrypoint script.

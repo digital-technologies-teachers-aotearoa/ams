@@ -1,3 +1,113 @@
+[project]
+name = "ams"
+version = "0.1.0"
+description = "Association Management Software"
+readme = "README.md"
+requires-python = "==3.13.*"
+dependencies = [
+  "python-slugify==9.2.1",
+  "Pillow==13.0.0",
+  "filetype==1.2.0",
+  "argon2-cffi==25.1.0",
+  "whitenoise==6.12.0",
+  "redis==8.2.0",
+  "hiredis==3.5.0",
+  "html2text==2025.4.15",
+  "nh3==0.3.8",
+
+  # Django
+  "django==5.2.20",
+  "django-environ==0.14.0",
+  "django-model-utils==5.0.0",
+  "django-allauth[mfa]==65.23.1",
+  "django-crispy-forms==2.7",
+  "crispy-bootstrap5==2026.9",
+  "django-redis==7.0.0",
+  "django-relativedelta==2.0.0",
+  "django-tables2==3.0.1",
+  "django-storages[s3]==1.14.6",
+  "django-imagekit==6.1.1",
+  "django-tinymce==5.0.0",
+  "django-autoslug==1.9.9",
+  "django-colorfield==0.14.0",
+  "django-money==3.6.2",
+  "django-modeltranslation==0.20.6",
+
+  # Wagtail
+  "wagtail==8.1.1",
+  "wagtailmenus==4.2.0",
+  "wagtail-color-panel==2.0.0",
+
+  # Discourse
+  "pydiscourse==1.7.0",
+
+  # Billing
+  "xero-python==16.0.0",
+]
+
+[dependency-groups]
+production = [
+  "gunicorn==27.0.1",
+  "psycopg[c]==3.3.10",
+  "sentry-sdk==3.1.0",
+  "logtail-python==0.5.5",
+  "python-json-logger==4.2.0",
+  "django-anymail[mailgun,mailtrap,postmark]==15.3",
+]
+dev = [
+  # Includes production so nothing runs in production that isn't in development.
+  { include-group = "production" },
+
+  "Werkzeug[watchdog]==3.1.9",
+  "ipdb==0.13.13",
+
+  # Testing
+  "mypy==2.4.1",
+  "django-stubs[compatible-mypy]==6.1.3",
+  "pytest==9.2.0",
+  "pytest-sugar==1.1.1",
+
+  # Code quality
+  "ruff==0.17.7",
+  "coverage==7.18.0",
+  "djlint==1.54.8",
+  "pre-commit==4.7.0",
+
+  # Django
+  "factory-boy==3.3.3",
+  "django-debug-toolbar==9.0.0",
+  "django-extensions==4.1",
+  "django-coverage-plugin==3.2.2",
+  "pytest-django==4.14.0",
+]
+docs = [
+  "mkdocs-material==9.8.2",
+  "mkdocs-glightbox==0.5.3",
+  "mkdocs-macros-plugin==1.5.0",
+]
+
+# ==== uv ====
+# No `exclude-newer`, as it blocks Dependabot security updates that are newer than the cooldown
+# (https://github.com/dependabot/dependabot-core/issues/16984). Dependabot has its own cooldown.
+# nosemgrep: package_managers.uv.uv-missing-dependency-cooldown.uv-missing-dependency-cooldown
+[tool.uv]
+package = false
+# psycopg-c and xero-python are only published as source, so they are built during
+# install. These pins cover the tools that build them, which uv.lock otherwise leaves out.
+# The Dockerfiles pass --require-build-hashes, so a build tool missing here fails the build.
+# Dependabot doesn't update these: see docs/docs/developer/dependencies.md.
+build-constraint-dependencies = [
+  { requirement = "setuptools==84.1.0", hashes = [
+    "sha256:5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9",
+  ] },
+  { requirement = "wheel==0.48.0", hashes = [
+    "sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab",
+  ] },
+  { requirement = "packaging==26.4", hashes = [
+    "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+  ] },
+]
+
 # ==== pytest ====
 [tool.pytest.ini_options]
 minversion = "6.0"
