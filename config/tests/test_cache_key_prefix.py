@@ -3,6 +3,8 @@ import os
 import subprocess
 import sys
 
+from django.conf import settings
+
 PROBE_SCRIPT = (
     "import json\n"
     "from django.conf import settings\n"
@@ -39,3 +41,9 @@ def test_cache_keys_are_isolated_by_environment():
     assert uat["prefix"] == "ams-uat"
     assert production["prefix"] == "ams-production"
     assert uat["key"] != production["key"]
+
+
+def test_tests_do_not_share_the_development_cache():
+    backend = settings.CACHES["default"]["BACKEND"]
+
+    assert backend == "django.core.cache.backends.locmem.LocMemCache"

@@ -24,6 +24,7 @@ from django.forms import RadioSelect
 from django.forms import Select
 from django.forms import Textarea
 from django.forms import TextInput
+from django.utils.html import escape
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from wagtail.users.forms import UserCreationForm as WagtailUserCreationFormBase
@@ -238,7 +239,8 @@ class UserUpdateForm(ModelForm):
         """Create a Django form field for a ProfileField based on its type."""
         field_type = profile_field.field_type
         label = profile_field.get_label(language_code)
-        help_text = profile_field.get_help_text(language_code)
+        # Django and crispy render help_text unescaped, and this is admin-editable.
+        help_text = escape(profile_field.get_help_text(language_code) or "")
 
         if field_type == ProfileField.FieldType.TEXT:
             return CharField(
@@ -368,8 +370,12 @@ class UserUpdateForm(ModelForm):
                 for field in group_fields
             ]
 
+            # Crispy compiles a Fieldset legend as a Django template and renders it
+            # unescaped. Escape the admin-editable name and encode the braces so no
+            # template syntax remains to be evaluated.
+            legend = escape(group_name).replace("{", "&#123;").replace("}", "&#125;")
             fieldset = Fieldset(
-                group_name,
+                legend,
                 *wrapped_fields,
                 css_class="profile-field-group",
             )

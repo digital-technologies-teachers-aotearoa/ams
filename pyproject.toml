@@ -134,6 +134,12 @@ ignore = [
 extend-unsafe-fixes = [
   "UP038",
 ]
+# Treat `# nosemgrep: <rule-id>` suppressions like TODOs so they aren't flagged as
+# commented-out code (ERA001) or, with full rule IDs, as too long (E501).
+task-tags = ["TODO", "FIXME", "XXX", "nosemgrep"]
+
+[tool.ruff.lint.pycodestyle]
+ignore-overlong-task-comments = true
 
 [tool.ruff.lint.isort]
 force-single-line = true

@@ -1,3 +1,13 @@
-<{{ self.size }} class="mb-0 {% if self.alignment == 'center' %} text-center {% else %} text-start {% endif %}">
-  {{ self.heading_text }}
-</{{ self.size }}>
+{% if self.size == "h3" %}
+  <h3 class="mb-0 {% if self.alignment == 'center' %} text-center {% else %} text-start {% endif %}">
+    {{ self.heading_text }}
+  </h3>
+{% elif self.size == "h4" %}
+  <h4 class="mb-0 {% if self.alignment == 'center' %} text-center {% else %} text-start {% endif %}">
+    {{ self.heading_text }}
+  </h4>
+{% else %}
+  <h2 class="mb-0 {% if self.alignment == 'center' %} text-center {% else %} text-start {% endif %}">
+    {{ self.heading_text }}
+  </h2>
+{% endif %}

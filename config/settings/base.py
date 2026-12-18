@@ -7,6 +7,10 @@ import django.conf.locale
 import environ
 from django.utils.translation import gettext_lazy as _
 
+from ams.utils.html_allowlist import ALLOWED_ATTRIBUTES
+from ams.utils.html_allowlist import ALLOWED_STYLE_PROPERTIES
+from ams.utils.html_allowlist import ALLOWED_TAGS
+
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 # ams/
 APPS_DIR = BASE_DIR / "ams"
@@ -335,6 +339,36 @@ FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 # http://django-crispy-forms.readthedocs.io/en/latest/install.html#template-packs
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+
+# TINYMCE
+# ------------------------------------------------------------------------------
+# https://django-tinymce.readthedocs.io/en/latest/installation.html#configuration
+# django-tinymce's defaults, minus the media (embeds) and anchor (ids) plugins.
+# The editor removes anything outside the same allow-list the server sanitises
+# with (ams/utils/html_allowlist.py), so editors rarely hit a validation error.
+TINYMCE_DEFAULT_CONFIG = {
+    "theme": "silver",
+    "height": 500,
+    "menubar": False,
+    "browser_spellcheck": True,
+    "plugins": "advlist,autolink,lists,link,image,charmap,preview,searchreplace,"
+    "visualblocks,code,fullscreen,insertdatetime,table,help,wordcount",
+    "toolbar": "undo redo | blocks | bold italic backcolor | alignleft aligncenter "
+    "alignright alignjustify | bullist numlist outdent indent | removeformat | help",
+    "valid_elements": ",".join(
+        [
+            "@[{}]".format("|".join(sorted(ALLOWED_ATTRIBUTES["*"]))),
+            *(
+                "{}[{}]".format(tag, "|".join(sorted(ALLOWED_ATTRIBUTES[tag])))
+                if tag in ALLOWED_ATTRIBUTES
+                else tag
+                for tag in sorted(ALLOWED_TAGS)
+            ),
+        ],
+    ),
+    "valid_styles": {"*": ",".join(sorted(ALLOWED_STYLE_PROPERTIES))},
+    "paste_data_images": False,
+}
 
 # FIXTURES
 # ------------------------------------------------------------------------------

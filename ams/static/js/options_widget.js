@@ -37,7 +37,7 @@
   function initWidget(widget) {
     const addButton = widget.querySelector('.add-option-row');
     const tbody = widget.querySelector('.options-table-body');
-    const dataScript = widget.querySelector('.options-initial-data');
+    const dataScript = widget.querySelector('script[type="application/json"]');
 
     // Get language codes from table headers
     const langCodes = [];

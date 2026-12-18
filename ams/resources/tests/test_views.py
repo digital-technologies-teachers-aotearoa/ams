@@ -164,6 +164,22 @@ class TestResourceThumbnail:
         response = client.get(resource.get_absolute_url())
         assert resource.thumbnail_detail.url.encode() in response.content
 
+    def test_detail_description_is_sanitised(self, client):
+        """Test resource HTML keeps formatting but drops script."""
+        resource = ResourceFactory(
+            published=True,
+            description=(
+                "<p><strong>Kept</strong></p><script>alert(1)</script>"
+                "<img src=x onerror=alert(2)>"
+            ),
+        )
+
+        response = client.get(resource.get_absolute_url())
+
+        content = response.content.decode()
+        assert "<p><strong>Kept</strong></p>" in content
+        assert "alert(" not in content
+
     def test_thumbnail_url_is_not_signed(self, client):
         resource = ResourceFactory(published=True, with_thumbnail=True)
         assert "X-Amz-" not in resource.thumbnail.url

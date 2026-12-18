@@ -10,6 +10,7 @@ from ams.resources.models import Resource
 from ams.resources.models import ResourceCategory
 from ams.resources.models import ResourceComponent
 from ams.resources.models import ResourceTag
+from ams.utils.admin import SanitisedHtmlWarningMixin
 
 
 class ResourcesFeatureFlagMixin:
@@ -74,7 +75,11 @@ class ResourceComponentInline(TranslationStackedInline):
 
 
 @admin.register(Resource)
-class ResourceAdmin(ResourcesFeatureFlagMixin, TabbedTranslationAdmin):
+class ResourceAdmin(
+    ResourcesFeatureFlagMixin,
+    SanitisedHtmlWarningMixin,
+    TabbedTranslationAdmin,
+):
     form = ResourceForm
     inlines = [ResourceComponentInline]
     list_display = (

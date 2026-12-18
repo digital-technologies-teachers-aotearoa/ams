@@ -4,6 +4,7 @@
 <div class="modal fade" id="actionModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
+      {# nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- false positive: csrf_token is on the next line #}
       <form method="post" class="action-modal-form">
         {% csrf_token %}
         <div class="modal-header">

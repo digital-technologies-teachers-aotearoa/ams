@@ -116,7 +116,9 @@ class TermVersionAdmin(TabbedTranslationAdmin):
             # Check if object actually still exists (deletion failed)
             if self.model.objects.filter(pk=object_id).exists():
                 # Deletion failed - error message already shown by delete_model
-                # Redirect to change view without success message
+                # Redirect to change view without success message. request.path is
+                # path-only, so the redirect stays on this origin.
+                # nosemgrep: python.django.security.injection.open-redirect.open-redirect
                 return HttpResponseRedirect(request.path)
             # Deletion succeeded - show success message
             self.message_user(

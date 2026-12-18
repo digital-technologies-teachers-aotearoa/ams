@@ -26,4 +26,6 @@ def icon(name, classes=""):
                 svg,
                 count=1,
             )
+    # The SVG is a repo-controlled template and classes is regex-validated above.
+    # nosemgrep: python.django.security.audit.avoid-mark-safe.avoid-mark-safe
     return mark_safe(svg)  # noqa: S308

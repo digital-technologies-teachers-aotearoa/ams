@@ -10,7 +10,12 @@ from django.utils.formats import date_format
 from ams.events.cache import event_map_cache_key
 from ams.events.tests.factories import EventFactory
 from ams.events.tests.factories import LocationFactory
+from ams.events.tests.factories import SessionFactory
 from ams.events.views import HomeView
+
+UNSAFE_HTML = (
+    "<p><strong>Kept</strong></p><script>alert(1)</script><img src=x onerror=alert(2)>"
+)
 
 pytestmark = [
     pytest.mark.django_db,
@@ -156,6 +161,21 @@ class TestEventDetailView:
         assert response.status_code == HTTPStatus.MOVED_PERMANENTLY
         assert event.get_absolute_url() in response.url
 
+    def test_descriptions_are_sanitised(self, client):
+        """Test event and session HTML keeps formatting but drops script."""
+        event = EventFactory(
+            published=True,
+            show_schedule=True,
+            description=UNSAFE_HTML,
+        )
+        SessionFactory(event=event, description=UNSAFE_HTML)
+
+        response = client.get(event.get_absolute_url())
+
+        content = response.content.decode()
+        assert content.count("<p><strong>Kept</strong></p>") == 2  # noqa: PLR2004
+        assert "alert(" not in content
+
     def test_unpublished_event_404(self, client):
         event = EventFactory(published=False)
         response = client.get(event.get_absolute_url(), follow=True)
@@ -167,3 +187,13 @@ class TestLocationDetailView:
         location = LocationFactory()
         response = client.get(f"/en/events/location/{location.pk}/")
         assert response.status_code == HTTPStatus.OK
+
+    def test_description_is_sanitised(self, client):
+        """Test location HTML keeps formatting but drops script."""
+        location = LocationFactory(description=UNSAFE_HTML)
+
+        response = client.get(f"/en/events/location/{location.pk}/")
+
+        content = response.content.decode()
+        assert "<p><strong>Kept</strong></p>" in content
+        assert "alert(" not in content

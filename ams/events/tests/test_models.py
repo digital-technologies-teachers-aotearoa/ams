@@ -179,3 +179,38 @@ class TestSession:
         end = start + timezone.timedelta(hours=1)
         session = SessionFactory.build(start=start, end=end)
         session.clean()  # Should not raise
+
+
+class TestDescriptionHtmlValidation:
+    """Every events HTML description rejects content that would be stripped."""
+
+    @pytest.mark.parametrize(
+        "factory",
+        [
+            pytest.param(EventFactory, id="event"),
+            pytest.param(SessionFactory, id="session"),
+            pytest.param(LocationFactory, id="location"),
+            pytest.param(SeriesFactory, id="series"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        "field",
+        [
+            pytest.param("description_en", id="english"),
+            pytest.param("description_mi", id="maori"),
+        ],
+    )
+    def test_unsafe_html_rejected_in_each_language(self, factory, field):
+        obj = factory()
+        setattr(obj, field, "<p>Hi</p><script>alert(1)</script>")
+
+        with pytest.raises(ValidationError) as exc_info:
+            obj.full_clean()
+
+        assert "<script> element" in str(exc_info.value.message_dict[field])
+
+    def test_allowed_html_passes(self):
+        event = EventFactory()
+        event.description_en = '<p style="text-align:center"><em>Hi</em></p>'
+
+        event.full_clean()

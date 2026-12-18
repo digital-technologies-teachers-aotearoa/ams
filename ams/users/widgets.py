@@ -67,8 +67,8 @@ class OptionsWidget(forms.Widget):
                 parsed_value = {}
         else:
             parsed_value = {}
-        # Add JSON string for template use
-        context["value_json"] = json.dumps(parsed_value)
+        # Rendered with json_script, which escapes it for use inside <script>
+        context["initial_data"] = parsed_value
         return context
 
     def value_from_datadict(self, data, files, name):

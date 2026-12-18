@@ -1,5 +1,4 @@
 from django.template.loader import render_to_string
-from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django_tables2 import TemplateColumn
 from django_tables2.columns import Column
@@ -137,13 +136,11 @@ class OrganisationTable(Table):
 
     def render_membership(self, record):
         """Render the membership status badge using annotated value."""
-        return mark_safe(  # noqa: S308
-            render_to_string(
-                "users/tables/organisation_membership_column.html",
-                {
-                    "active_membership": record.org_has_active_membership,
-                },
-            ),
+        return render_to_string(
+            "users/tables/organisation_membership_column.html",
+            {
+                "active_membership": record.org_has_active_membership,
+            },
         )
 
     class Meta:
