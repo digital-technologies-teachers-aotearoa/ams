@@ -1,8 +1,5 @@
 from django.conf.locale import LANG_INFO
 from django.http import Http404
-from django.http import HttpResponseBadRequest
-from django.http import HttpResponseForbidden
-from django.http import HttpResponseServerError
 from django.shortcuts import render
 from django.template.response import TemplateResponse
 from wagtail.models import Site
@@ -10,17 +7,17 @@ from wagtail.models import Site
 
 def bad_request(request, exception=None, template_name="400.html"):
     """Custom 400 error view that provides request context."""
-    return HttpResponseBadRequest(render(request, template_name).content)
+    return render(request, template_name, status=400)
 
 
 def permission_denied(request, exception=None, template_name="403.html"):
     """Custom 403 error view that provides request context."""
-    return HttpResponseForbidden(render(request, template_name).content)
+    return render(request, template_name, status=403)
 
 
 def server_error(request, template_name="500.html"):
     """Custom 500 error view that provides request context."""
-    return HttpResponseServerError(render(request, template_name).content)
+    return render(request, template_name, status=500)
 
 
 def _normalize_path(path, language_code):

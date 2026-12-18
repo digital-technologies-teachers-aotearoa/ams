@@ -23,6 +23,7 @@ from ams.users.models import get_public_media_storage
 from ams.utils.colours import contrast_colour
 from ams.utils.colours import darken
 from ams.utils.colours import interpolate_colour
+from ams.utils.html_sanitiser import validate_display_safe_html
 from config.storage_backends import PrivateMediaStorage
 
 
@@ -167,7 +168,7 @@ class Resource(models.Model):
 
     name = models.CharField(max_length=200)
     slug = AutoSlugField(populate_from="_slug_source", always_update=True, null=True)
-    description = HTMLField()
+    description = HTMLField(validators=[validate_display_safe_html])
     published = models.BooleanField(default=False)
     visibility = models.PositiveSmallIntegerField(
         choices=Visibility.choices,

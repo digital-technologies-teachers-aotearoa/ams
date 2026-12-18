@@ -1,4 +1,5 @@
 import pytest
+from crispy_forms.utils import render_crispy_form
 from django.forms import CharField
 from django.forms import CheckboxSelectMultiple
 from django.forms import ChoiceField
@@ -645,6 +646,46 @@ class TestUserUpdateFormWithProfileFields:
 
         assert isinstance(form.fields["employment"], ChoiceField)
         assert isinstance(form.fields["employment"].widget, RadioSelect)
+
+    def test_rendered_help_text_is_escaped(self, profile_group):
+        """Test HTML in admin-editable help text is escaped when rendered."""
+        user = UserFactory()
+        ProfileField.objects.create(
+            field_key="subject",
+            field_type=ProfileField.FieldType.TEXT,
+            label_translations={"en": "Subject"},
+            help_text_translations={"en": "<script>alert(1)</script>"},
+            group=profile_group,
+            is_active=True,
+        )
+
+        with override("en"):
+            rendered = render_crispy_form(UserUpdateForm(instance=user))
+
+        assert "<script>alert(1)</script>" not in rendered
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in rendered
+
+    def test_rendered_group_name_is_escaped_and_not_evaluated(self):
+        """Test a group name is shown literally: not as HTML or template code."""
+        user = UserFactory()
+        group = ProfileFieldGroup.objects.create(
+            name_translations={"en": "<b>{{ 7|add:1 }}</b>"},
+            is_active=True,
+        )
+        ProfileField.objects.create(
+            field_key="subject",
+            field_type=ProfileField.FieldType.TEXT,
+            label_translations={"en": "Subject"},
+            group=group,
+            is_active=True,
+        )
+
+        with override("en"):
+            rendered = render_crispy_form(UserUpdateForm(instance=user))
+
+        assert "<b>" not in rendered
+        assert "8</b>" not in rendered
+        assert "&lt;b&gt;&#123;&#123; 7|add:1 &#125;&#125;&lt;/b&gt;" in rendered
 
     def test_form_has_crispy_helper(self, profile_group):
         """Test form has crispy FormHelper configured."""

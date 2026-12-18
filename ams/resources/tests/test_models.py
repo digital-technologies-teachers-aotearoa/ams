@@ -401,3 +401,21 @@ class TestResourceComponentHelpers:
     def test_filename_returns_none_without_file(self):
         component = ResourceComponentFactory.build()
         assert component.filename() is None
+
+
+class TestResourceDescriptionHtmlValidation:
+    @pytest.mark.parametrize(
+        "field",
+        [
+            pytest.param("description_en", id="english"),
+            pytest.param("description_mi", id="maori"),
+        ],
+    )
+    def test_unsafe_html_rejected_in_each_language(self, field):
+        resource = ResourceFactory()
+        setattr(resource, field, '<p onclick="alert(1)">Hi</p>')
+
+        with pytest.raises(ValidationError) as exc_info:
+            resource.full_clean()
+
+        assert "“onclick” attribute on <p>" in str(exc_info.value.message_dict[field])

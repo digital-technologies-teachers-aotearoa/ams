@@ -1,0 +1,33 @@
+# A .semgrepignore file replaces Semgrep's built-in default ignore list, so
+# the defaults (from Semgrep 1.189.0) are repeated first to keep the same scope.
+
+# Administrative folder or file used by popular version control systems
+.git
+.svn
+_darcs
+# Paths to files and folders that are typically large and ignorable
+build/
+vendor/
+dist/
+*.min.js
+.env/
+.tox/
+# Package managers
+node_modules/
+.npm/
+.yarn/
+.venv/
+_opam/
+_build/
+_cargo/
+# Common test paths
+test/
+tests/
+testsuite/
+*_test.go
+
+# Project additions
+# Documentation site: Markdown examples and MkDocs theme overrides, not app code.
+/docs/
+# Scanner output and remediation notes.
+/security/

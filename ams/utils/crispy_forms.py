@@ -2,7 +2,8 @@ from crispy_forms.layout import Field
 from crispy_forms.layout import LayoutObject
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
+from django.utils.html import format_html_join
 from django.utils.translation import gettext as _
 
 
@@ -81,7 +82,7 @@ class ProfileFieldWithBadges(LayoutObject):
         """Render field with badges in label, delegating to standard Field renderer."""
         bound_field = form[self.field_name]
 
-        # Build badge HTML
+        # Collect (css classes, text) pairs for each badge
         badges = []
 
         if (
@@ -89,22 +90,17 @@ class ProfileFieldWithBadges(LayoutObject):
             and self.profile_field.counts_toward_completion
             and not bound_field.field.required
         ):
-            badges.append(
-                '<span class="badge bg-primary">{}</span>'.format(_("Recommended")),
-            )
+            badges.append(("badge bg-primary", _("Recommended")))
 
         if self.profile_field and self.profile_field.is_required_for_membership:
-            badges.append(
-                '<span class="badge bg-warning text-dark">{}</span>'.format(
-                    _("Required for membership"),
-                ),
-            )
+            badges.append(("badge bg-warning text-dark", _("Required for membership")))
 
-        # Modify the field label to include badges
+        # Modify the field label to include badges. format_html escapes the
+        # admin-editable label and badge text; only the badge markup is trusted.
         original_label = bound_field.label
         if badges:
-            badge_html = " ".join(badges)
-            bound_field.label = mark_safe(f"{original_label} {badge_html}")  # noqa: S308
+            badge_html = format_html_join(" ", '<span class="{}">{}</span>', badges)
+            bound_field.label = format_html("{} {}", original_label, badge_html)
 
         # Delegate to standard Field renderer
         field_obj = Field(self.field_name)

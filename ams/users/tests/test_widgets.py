@@ -156,6 +156,17 @@ class TestOptionsWidget:
         assert "options-widget" in html
         assert "option1" in html
 
+    def test_render_escapes_script_breakout_in_labels(self):
+        """Test a choice label can't close the JSON <script> and inject markup."""
+        widget = OptionsWidget()
+        label = "</script><script>alert(1)</script>"
+        value = {"choices": [{"value": "x", "label_translations": {"en": label}}]}
+
+        html = widget.render("options", value, {})
+
+        assert "<script>alert(1)" not in html
+        assert "\\u003C/script\\u003E\\u003Cscript\\u003Ealert(1)" in html
+
     def test_value_from_datadict(self):
         """Test value_from_datadict returns hidden field value."""
         widget = OptionsWidget()
@@ -197,8 +208,7 @@ class TestOptionsWidget:
         value = json.dumps({"choices": []})
         context = widget.get_context("test", value, {})
 
-        # Value should be JSON string in value_json for template
-        assert context["value_json"] == '{"choices": []}'
+        assert context["initial_data"] == {"choices": []}
 
     def test_get_context_with_invalid_json(self):
         """Test get_context handles invalid JSON gracefully."""
@@ -206,8 +216,8 @@ class TestOptionsWidget:
         value = "not valid json"
         context = widget.get_context("test", value, {})
 
-        # Should return empty JSON object string for invalid JSON
-        assert context["value_json"] == "{}"
+        # Should fall back to an empty object for invalid JSON
+        assert context["initial_data"] == {}
 
     def test_get_context_preserves_nested_structure(self):
         """Test get_context preserves nested translation structure."""
@@ -222,7 +232,6 @@ class TestOptionsWidget:
         }
         context = widget.get_context("test", value, {})
 
-        # Should be properly JSON-encoded in value_json
-        parsed = json.loads(context["value_json"])
+        parsed = context["initial_data"]
         assert parsed["choices"][0]["label_translations"]["en"] == "Test"
         assert parsed["choices"][0]["label_translations"]["mi"] == "Whakamātau"

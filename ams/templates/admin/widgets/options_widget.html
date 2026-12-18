@@ -21,8 +21,6 @@
          value=""
          class="options-hidden-input" />
   <!-- Store initial data for JavaScript -->
-  {# djlint:off #}
-  <script class="options-initial-data" type="application/json">{{ value_json|safe }}</script>
-  {# djlint:on #}
+  {{ initial_data|json_script }}
 </div>
 <script src="{% static 'js/options_widget.js' %}"></script>

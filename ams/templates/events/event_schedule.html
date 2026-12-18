@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n sanitize %}
 
 {% for day in schedule %}
   <div class="mb-2">
@@ -24,7 +24,7 @@
             {% if not forloop.first %}<hr class="my-2" />{% endif %}
             <div class="session">
               <h5>{{ session.name }}</h5>
-              <div class="mb-1 session-description">{{ session.description|safe }}</div>
+              <div class="mb-1 session-description">{{ session.description|sanitize_html }}</div>
               {% if session.locations.all %}
                 <small class="text-muted">
                   {% with n=session.locations.all|length %}

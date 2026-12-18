@@ -273,17 +273,20 @@ def verify_request_signature(request: HttpRequest) -> bool:
     body_hash = hashlib.sha256(raw_body).hexdigest() if raw_body else "empty"
     webhook_key = settings.XERO_WEBHOOK_KEY.strip() if settings.XERO_WEBHOOK_KEY else ""
 
+    # An empty key would make the HMAC computable by anyone, so fail closed.
+    if not webhook_key:
+        logger.warning(
+            "Signature verification failed - XERO_WEBHOOK_KEY is not configured",
+        )
+        return False
+
     logger.info(
-        "Signature verification - received_signature=%s, header_present=%s, "
-        "body_length=%d, body_sha256=%s, body_first_50=%r, "
-        "key_length=%d, key_first_4=%s",
-        signature,
+        "Signature verification - header_present=%s, "
+        "body_length=%d, body_sha256=%s, key_length=%d",
         signature is not None,
         len(raw_body) if raw_body else 0,
         body_hash,
-        raw_body[:50] if raw_body else b"",
         len(webhook_key),
-        webhook_key[:4] if len(webhook_key) >= 4 else "***",  # noqa: PLR2004
     )
 
     generated_signature = base64.b64encode(
@@ -296,12 +299,7 @@ def verify_request_signature(request: HttpRequest) -> bool:
 
     is_valid = hmac.compare_digest(signature or "", generated_signature)
 
-    logger.info(
-        "Signature verification result - is_valid=%s, received=%s, computed=%s",
-        is_valid,
-        signature or "",
-        generated_signature,
-    )
+    logger.info("Signature verification result - is_valid=%s", is_valid)
 
     return is_valid
 
@@ -369,6 +367,9 @@ def invoice_redirect(request: HttpRequest, invoice_number: str) -> HttpResponse:
     return HttpResponseRedirect(invoice_url)
 
 
+# Server-to-server webhook: Xero can't send a CSRF token. Every request is
+# rejected with 401 unless verify_request_signature passes.
+# nosemgrep: python.django.security.audit.csrf-exempt.no-csrf-exempt
 @csrf_exempt
 def xero_webhooks(request: HttpRequest) -> HttpResponse:
     """Handle incoming webhook notifications from Xero.
@@ -397,35 +398,6 @@ def xero_webhooks(request: HttpRequest) -> HttpResponse:
         request.META.get("REMOTE_ADDR", "unknown"),
         request.content_type,
         request.headers.get("content-length", "missing"),
-    )
-
-    cf_headers = {
-        k: request.headers.get(k, "missing")
-        for k in [
-            "CF-Connecting-IP",
-            "CF-Ray",
-            "CF-Worker",
-            "X-Forwarded-For",
-            "CF-IPCountry",
-        ]
-    }
-    logger.info(
-        "Webhook Cloudflare headers [%s] - %s",
-        webhook_id,
-        json.dumps(cf_headers),
-    )
-
-    all_headers = dict(request.headers.items())
-    logger.info(
-        "Webhook all headers [%s] - %s",
-        webhook_id,
-        json.dumps(all_headers),
-    )
-
-    logger.info(
-        "Webhook raw body [%s] - first_200=%r",
-        webhook_id,
-        raw_body[:200] if raw_body else b"",
     )
 
     if request.method != "POST":

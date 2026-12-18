@@ -85,6 +85,50 @@ class TestThemeSettings:
         # ColorField should raise validation error for invalid hex colors
         assert "primary_color" in exc_info.value.message_dict
 
+    def test_defaults_pass_validation(self, site):
+        """Test the default font stacks (which contain quotes) are valid."""
+        ThemeSettings(site=site).full_clean()
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            pytest.param("font_sans_serif", id="sans-serif"),
+            pytest.param("font_monospace", id="monospace"),
+            pytest.param("body_font_family", id="body"),
+        ],
+    )
+    def test_font_field_rejects_markup(self, site, field):
+        """Test a font value can't close the <style> element."""
+        theme = ThemeSettings(site=site, **{field: "Arial</style><script>x</script>"})
+
+        with pytest.raises(ValidationError) as exc_info:
+            theme.full_clean()
+        assert field in exc_info.value.message_dict
+
+    @pytest.mark.parametrize(
+        "css",
+        [
+            pytest.param("</style><script>x</script>", id="lowercase"),
+            pytest.param("</STYLE >", id="uppercase-with-space"),
+        ],
+    )
+    def test_custom_css_rejects_closing_style_tag(self, site, css):
+        """Test custom CSS can't close the <style> element, in any case."""
+        theme = ThemeSettings(site=site, custom_css=css)
+
+        with pytest.raises(ValidationError) as exc_info:
+            theme.full_clean()
+        assert "custom_css" in exc_info.value.message_dict
+
+    def test_custom_css_allows_ordinary_css(self, site):
+        """Test CSS using > and quotes still validates."""
+        theme = ThemeSettings(
+            site=site,
+            custom_css='.nav > a::after { content: "<"; }',
+        )
+
+        theme.full_clean()
+
     def test_revision_stores_timestamp(self, site):
         """Test that revisions store creation timestamp."""
         theme = ThemeSettings.objects.create(site=site)

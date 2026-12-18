@@ -7,6 +7,7 @@ import pytest
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from wagtail.models import Page
 
 from ams.terms.models import TermAcceptance
 from ams.terms.tests.factories import TermFactory
@@ -47,6 +48,23 @@ class TestAcceptTermsView:
         assert response.status_code == HTTPStatus.OK
         assert "Privacy Policy" in str(response.content)
         assert "1.0" in str(response.content)
+
+    def test_term_content_expands_internal_page_links(self, client: Client):
+        """Test rich text internal links render as real URLs, not linktype tags."""
+        user = UserFactory()
+        client.force_login(user)
+        page = Page.objects.filter(depth=2).first()
+        TermVersionFactory(
+            term=TermFactory(name="Privacy Policy"),
+            content=f'<p>See <a linktype="page" id="{page.pk}">our site</a></p>',
+            is_active=True,
+            date_active=timezone.now() - timedelta(days=1),
+        )
+
+        content = client.get(reverse("terms:accept")).content.decode()
+
+        assert f'<a href="{page.url}">our site</a>' in content
+        assert "linktype" not in content
 
     def test_post_creates_term_acceptance_record(self, client: Client):
         """Test POST creates TermAcceptance with correct data."""
