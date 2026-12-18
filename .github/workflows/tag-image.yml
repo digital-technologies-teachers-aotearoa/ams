@@ -7,28 +7,32 @@ on:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write
 
 jobs:
   retag-image:
     name: Retag Docker image for tag
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_REPO: ghcr.io/${{ github.repository }}-django
     steps:
       - name: Checkout (shallow)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Extract tag name
         id: tag
         run: |
           ref="${GITHUB_REF}"
           tag="${ref#refs/tags/}"
-          echo "tag=$tag" >> $GITHUB_OUTPUT
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -37,26 +41,26 @@ jobs:
       - name: Pull source image by commit SHA
         id: source
         run: |
-          repo="ghcr.io/${{ github.repository }}-django"
-          sha_img="$repo:${{ github.sha }}"
+          sha_img="$IMAGE_REPO:$GITHUB_SHA"
           if ! docker pull "$sha_img"; then
             echo "Image $sha_img not found. Ensure main build workflow has pushed it before creating the tag." >&2
             exit 1
           fi
-          echo "image=$sha_img" >> $GITHUB_OUTPUT
+          echo "image=$sha_img" >> "$GITHUB_OUTPUT"
 
       - name: Retag and push
+        env:
+          SOURCE_IMAGE: ${{ steps.source.outputs.image }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
-          repo="ghcr.io/${{ github.repository }}-django"
-          src="${{ steps.source.outputs.image }}"
-          tag="${{ steps.tag.outputs.tag }}"
-          docker tag "$src" "$repo:$tag"
-          echo "Pushing $repo:$tag"
-          docker push "$repo:$tag"
+          docker tag "$SOURCE_IMAGE" "$IMAGE_REPO:$TAG"
+          echo "Pushing $IMAGE_REPO:$TAG"
+          docker push "$IMAGE_REPO:$TAG"
 
       - name: Summary
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          echo "Tagged image:" >> $GITHUB_STEP_SUMMARY
-          repo="ghcr.io/${{ github.repository }}-django"
-          echo "- $repo:${{ steps.tag.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+          echo "Tagged image:" >> "$GITHUB_STEP_SUMMARY"
+          echo "- $IMAGE_REPO:$TAG" >> "$GITHUB_STEP_SUMMARY"
