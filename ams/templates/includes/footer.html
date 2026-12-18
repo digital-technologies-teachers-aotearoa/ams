@@ -1,4 +1,4 @@
-{% load i18n menu_tags translate_url icon cache %}
+{% load i18n menu_tags translate_url icon cache wagtailcore_tags %}
 
 <footer class="footer mt-auto py-3"
         data-bs-theme="{{ settings.cms.ThemeSettings.footer_colour_mode }}">
@@ -65,7 +65,7 @@
     {% if settings.cms.AssociationSettings.footer_text %}
       <div class="row border-top pt-3 mt-3">
         <div class="col">
-          <div class="footer-text small text-muted">{{ settings.cms.AssociationSettings.footer_text|safe }}</div>
+          <div class="footer-text small text-muted">{{ settings.cms.AssociationSettings.footer_text|richtext }}</div>
         </div>
       </div>
     {% endif %}

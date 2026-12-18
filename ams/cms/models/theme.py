@@ -1,3 +1,6 @@
+import re
+
+from django.core.validators import RegexValidator
 from django.db import models
 from django.forms.models import model_to_dict
 from django.utils.safestring import mark_safe
@@ -10,6 +13,20 @@ from wagtail_color_panel.edit_handlers import NativeColorPanel
 from wagtail_color_panel.fields import ColorField
 
 from ams.cms.constants import ColourModes
+
+# These fields are output unescaped inside a <style> element, so stop them from
+# closing it and injecting markup.
+no_markup_validator = RegexValidator(
+    r"<",
+    inverse_match=True,
+    message="This value can't contain a < character.",
+)
+no_closing_style_tag_validator = RegexValidator(
+    r"</style",
+    flags=re.IGNORECASE,
+    inverse_match=True,
+    message="Custom CSS can't contain a closing </style> tag.",
+)
 
 
 @register_setting
@@ -653,6 +670,7 @@ class ThemeSettings(BaseSiteSetting):
     # ==== FONT SETTINGS ====
     font_sans_serif = models.CharField(
         max_length=500,
+        validators=[no_markup_validator],
         default=(
             'system-ui, -apple-system, "Segoe UI", Roboto, '
             '"Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, '
@@ -670,6 +688,7 @@ class ThemeSettings(BaseSiteSetting):
     )
     font_monospace = models.CharField(
         max_length=500,
+        validators=[no_markup_validator],
         default=(
             "SFMono-Regular, Menlo, Monaco, Consolas, "
             '"Liberation Mono", "Courier New", monospace'
@@ -683,6 +702,7 @@ class ThemeSettings(BaseSiteSetting):
     )
     body_font_family = models.CharField(
         max_length=100,
+        validators=[no_markup_validator],
         default="var(--bs-font-sans-serif)",
         verbose_name="Body font family",
         help_text=mark_safe(
@@ -752,6 +772,7 @@ class ThemeSettings(BaseSiteSetting):
     custom_css = models.TextField(
         blank=True,
         default="",
+        validators=[no_closing_style_tag_validator],
         verbose_name="Custom CSS",
         help_text=mark_safe(
             "<strong>⚠️ WARNING:</strong> Direct CSS overrides can break site layout "

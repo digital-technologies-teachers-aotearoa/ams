@@ -158,6 +158,9 @@ class Command(BaseCommand):
         try:
             with connection.cursor() as cursor:
                 cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                # constraint_name comes from pg_constraint (_get_constraint_name), not
+                # user input, and this is a CLI-only management command.
+                # nosemgrep: python.lang.security.audit.formatted-sql-query.formatted-sql-query, python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
                 cursor.execute(
                     f"ALTER TABLE wagtailcore_site DROP CONSTRAINT {constraint_name};",
                 )

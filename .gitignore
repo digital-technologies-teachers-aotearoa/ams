@@ -299,3 +299,6 @@ docs/site/
 .ai/
 .claude/
 .playwright-mcp/
+
+# Scanner output and remediation notes.
+/security/

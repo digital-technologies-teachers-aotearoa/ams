@@ -297,6 +297,36 @@ class TestProfileFieldWithBadges:
         assert "Test Field" in str(label)
         assert '<span class="badge bg-primary">Recommended</span>' in str(label)
 
+    # Escaping Tests
+
+    def test_label_html_is_escaped_when_badges_present(self, profile_field_factory):
+        """Test that HTML in an admin-editable label is escaped, not rendered."""
+
+        class MaliciousLabelForm(forms.Form):
+            test_field = forms.CharField(
+                label="<script>alert(1)</script>",
+                required=False,
+            )
+
+        profile_field = profile_field_factory(
+            counts_toward_completion=True,
+            is_required_for_membership=True,
+        )
+        layout_obj = ProfileFieldWithBadges("test_field", profile_field=profile_field)
+
+        rendered = layout_obj.render(
+            MaliciousLabelForm(),
+            context=Context({"form_show_labels": True}),
+        )
+
+        assert "<script>" not in rendered
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in rendered
+        assert '<span class="badge bg-primary">Recommended</span>' in rendered
+        assert (
+            '<span class="badge bg-warning text-dark">Required for membership</span>'
+            in rendered
+        )
+
     # Field Rendering Tests
 
     def test_renders_field_correctly(self, simple_form, profile_field_factory):

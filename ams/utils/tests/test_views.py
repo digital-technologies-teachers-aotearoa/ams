@@ -3,8 +3,10 @@
 from http import HTTPStatus
 
 import pytest
+from django.contrib.auth.models import AnonymousUser
 from django.http import Http404
 from django.test import RequestFactory
+from pytest_django.asserts import assertTemplateUsed
 from wagtail.models import Page
 from wagtail.models import Site
 
@@ -14,7 +16,10 @@ from ams.cms.models import SiteSettings
 from ams.utils.views import _build_locale_info
 from ams.utils.views import _find_page_in_site
 from ams.utils.views import _normalize_path
+from ams.utils.views import bad_request
 from ams.utils.views import page_not_found
+from ams.utils.views import permission_denied
+from ams.utils.views import server_error
 
 
 @pytest.fixture
@@ -500,3 +505,48 @@ class TestPageNotFoundFunction:
         for locale in locales:
             assert locale["url"].startswith("/")
             assert "about" in locale["url"].lower() or locale["title"]
+
+
+@pytest.mark.django_db
+class TestErrorHandlers:
+    """Test the custom 400, 403 and 500 error handlers."""
+
+    @pytest.mark.parametrize(
+        ("view", "template_name", "status"),
+        [
+            pytest.param(
+                bad_request,
+                "400.html",
+                HTTPStatus.BAD_REQUEST,
+                id="bad-request",
+            ),
+            pytest.param(
+                permission_denied,
+                "403.html",
+                HTTPStatus.FORBIDDEN,
+                id="permission-denied",
+            ),
+            pytest.param(
+                server_error,
+                "500.html",
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                id="server-error",
+            ),
+        ],
+    )
+    def test_error_handler_renders_template_with_status(
+        self,
+        request_factory,
+        view,
+        template_name,
+        status,
+    ):
+        request = request_factory.get("/missing/")
+        request.user = AnonymousUser()
+
+        with assertTemplateUsed(template_name):
+            response = view(request)
+
+        assert response.status_code == status
+        assert response["Content-Type"] == "text/html; charset=utf-8"
+        assert b"</html>" in response.content

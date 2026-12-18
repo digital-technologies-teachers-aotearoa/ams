@@ -30,8 +30,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # The excluded rules flag every {% blocktranslate %} and {% translate ... as %}.
+      # Django autoescapes variables in both, and most hits are .txt/.mjml emails.
       - name: Scan with Semgrep
-        run: semgrep scan --config auto --json --output semgrep.json
+        run: >-
+          semgrep scan --config auto --json --output semgrep.json
+          --exclude-rule python.django.security.audit.xss.template-blocktranslate-no-escape.template-blocktranslate-no-escape
+          --exclude-rule python.django.security.audit.xss.template-translate-as-no-escape.template-translate-as-no-escape
 
       - name: Upload Semgrep results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

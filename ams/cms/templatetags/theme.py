@@ -129,6 +129,9 @@ def theme_html(context):
         )
         cached_html = cache.get(html_cache_key)
         if cached_html is not None:
+            # custom_html is raw HTML by design (see the field's warning), editable
+            # only by users granted the cms.change_themesettings permission.
+            # nosemgrep: python.django.security.audit.avoid-mark-safe.avoid-mark-safe
             return mark_safe(cached_html)  # noqa: S308
 
     try:
@@ -148,4 +151,7 @@ def theme_html(context):
     cache.set(version_cache_key, theme_settings_obj.cache_version, None)
     cache.set(html_cache_key, html, None)
 
+    # custom_html is raw HTML by design (see the field's warning), editable only by
+    # users granted the cms.change_themesettings permission.
+    # nosemgrep: python.django.security.audit.avoid-mark-safe.avoid-mark-safe
     return mark_safe(html)  # noqa: S308

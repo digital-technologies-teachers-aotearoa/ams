@@ -14,6 +14,7 @@ from ams.events.models import Region
 from ams.events.models import Series
 from ams.events.models import Session
 from ams.events.widgets import LeafletPickerWidget
+from ams.utils.admin import SanitisedHtmlWarningMixin
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +100,11 @@ class RegionAdmin(EventsFeatureFlagMixin, TabbedTranslationAdmin):
 
 
 @admin.register(Location)
-class LocationAdmin(EventsFeatureFlagMixin, TabbedTranslationAdmin):
+class LocationAdmin(
+    EventsFeatureFlagMixin,
+    SanitisedHtmlWarningMixin,
+    TabbedTranslationAdmin,
+):
     form = LocationAdminForm
     list_display = ("name", "room", "street_address", "suburb", "city", "region")
     list_filter = ("region",)
@@ -191,7 +196,11 @@ def duplicate_events(modeladmin, request, queryset):
 
 
 @admin.register(Event)
-class EventAdmin(EventsFeatureFlagMixin, TabbedTranslationAdmin):
+class EventAdmin(
+    EventsFeatureFlagMixin,
+    SanitisedHtmlWarningMixin,
+    TabbedTranslationAdmin,
+):
     model = Event
     inlines = [SessionInline]
     actions = [duplicate_events]
@@ -257,6 +266,10 @@ class EventAdmin(EventsFeatureFlagMixin, TabbedTranslationAdmin):
 
 
 @admin.register(Series)
-class SeriesAdmin(EventsFeatureFlagMixin, TabbedTranslationAdmin):
+class SeriesAdmin(
+    EventsFeatureFlagMixin,
+    SanitisedHtmlWarningMixin,
+    TabbedTranslationAdmin,
+):
     list_display = ("name", "abbreviation")
     search_fields = ("name",)

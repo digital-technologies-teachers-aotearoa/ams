@@ -89,6 +89,65 @@ class TestVerifyRequestSignature:
         # No signature in headers - should use None in comparison
         assert verify_request_signature(request) is False
 
+    @pytest.mark.parametrize(
+        "webhook_key",
+        [
+            pytest.param(None, id="none"),
+            pytest.param("", id="empty-string"),
+            pytest.param("   ", id="whitespace"),
+        ],
+    )
+    def test_verify_fails_closed_when_key_not_configured(
+        self,
+        xero_settings,
+        rf: RequestFactory,
+        webhook_key,
+    ):
+        """Test that a signature made with an empty key is rejected when no key is
+        configured, as on deployments that don't use Xero."""
+        xero_settings.XERO_WEBHOOK_KEY = webhook_key
+        payload_bytes = json.dumps({"events": []}).encode("utf-8")
+        forged_signature = base64.b64encode(
+            hmac.new(b"", payload_bytes, hashlib.sha256).digest(),
+        ).decode("utf-8")
+
+        request = rf.post(
+            "/billing/xero/webhooks/",
+            data=payload_bytes,
+            content_type="application/json",
+        )
+        request.META["HTTP_X_XERO_SIGNATURE"] = forged_signature
+        request._body = payload_bytes
+
+        assert verify_request_signature(request) is False
+
+    def test_verify_does_not_log_key_or_signatures(
+        self,
+        xero_settings,
+        rf: RequestFactory,
+        caplog,
+    ):
+        """Test that the webhook key and valid signatures are not written to logs."""
+        xero_settings.XERO_WEBHOOK_KEY = "SECRETWEBHOOKKEY"
+        payload_bytes = json.dumps({"test": "data"}).encode("utf-8")
+        signature = base64.b64encode(
+            hmac.new(b"SECRETWEBHOOKKEY", payload_bytes, hashlib.sha256).digest(),
+        ).decode("utf-8")
+
+        request = rf.post(
+            "/billing/xero/webhooks/",
+            data=payload_bytes,
+            content_type="application/json",
+        )
+        request.META["HTTP_X_XERO_SIGNATURE"] = signature
+        request._body = payload_bytes
+
+        with caplog.at_level("DEBUG"):
+            assert verify_request_signature(request) is True
+
+        assert "SECR" not in caplog.text
+        assert signature not in caplog.text
+
 
 class TestProcessInvoiceUpdateEvents:
     """Tests for processing webhook events."""
@@ -477,6 +536,41 @@ class TestXeroWebhooks:
 
         response = xero_webhooks(request)
         assert response.status_code == HTTPStatus.UNAUTHORIZED
+
+    def test_webhook_does_not_log_headers_body_or_signature(
+        self,
+        xero_settings,
+        rf: RequestFactory,
+        caplog,
+    ):
+        """Test request headers, body content and the signature stay out of logs."""
+        payload_bytes = json.dumps({"events": [], "note": "BODYSENTINEL"}).encode(
+            "utf-8",
+        )
+        signature = base64.b64encode(
+            hmac.new(
+                xero_settings.XERO_WEBHOOK_KEY.encode("utf-8"),
+                payload_bytes,
+                hashlib.sha256,
+            ).digest(),
+        ).decode("utf-8")
+
+        request = rf.post(
+            "/billing/xero/webhooks/",
+            data=payload_bytes,
+            content_type="application/json",
+        )
+        request.META["HTTP_X_XERO_SIGNATURE"] = signature
+        request.META["HTTP_X_CUSTOM_HEADER"] = "HEADERSENTINEL"
+        request._body = payload_bytes
+
+        with caplog.at_level("INFO"):
+            response = xero_webhooks(request)
+
+        assert response.status_code == HTTPStatus.OK
+        assert signature not in caplog.text
+        assert "HEADERSENTINEL" not in caplog.text
+        assert "BODYSENTINEL" not in caplog.text
 
     def test_webhook_returns_401_for_get_request(
         self,

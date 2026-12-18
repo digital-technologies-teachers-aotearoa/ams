@@ -12,6 +12,7 @@ from ams.resources.tests.factories import ResourceCategoryFactory
 from ams.resources.tests.factories import ResourceFactory
 from ams.resources.tests.factories import ResourceTagFactory
 from ams.users.tests.factories import UserFactory
+from ams.utils.tests.admin_form import change_form_data
 
 pytestmark = pytest.mark.django_db
 
@@ -180,3 +181,39 @@ class TestResourceCategoryAdmin:
         assert b"gradient_start_colour" in response.content
         assert b"gradient_end_colour" in response.content
         assert b"tag_style" in response.content
+
+
+class TestResourceDescriptionHtml:
+    def test_unsafe_description_shows_field_error(self, admin_client):
+        resource = ResourceFactory(description_en="<p>Before</p>")
+        url = reverse("admin:resources_resource_change", args=[resource.pk])
+        data = change_form_data(admin_client.get(url))
+        data["description_en"] = '<p>Hi</p><a href="javascript:alert(1)">x</a>'
+
+        response = admin_client.post(url, data)
+
+        assert response.status_code == HTTPStatus.OK
+        errors = response.context["adminform"].form.errors
+        assert "“javascript:alert(1)” in “href”" in str(errors["description_en"])
+        resource.refresh_from_db()
+        assert resource.description_en == "<p>Before</p>"
+
+    def test_unchanged_form_saves(self, admin_client):
+        resource = ResourceFactory()
+        resource.author_users.add(UserFactory())
+        url = reverse("admin:resources_resource_change", args=[resource.pk])
+
+        response = admin_client.post(url, change_form_data(admin_client.get(url)))
+
+        assert response.status_code == HTTPStatus.FOUND
+
+    def test_opening_resource_with_unsafe_html_shows_warning(self, admin_client):
+        resource = ResourceFactory(description_mi="<p>Kia ora</p><script>x</script>")
+        url = reverse("admin:resources_resource_change", args=[resource.pk])
+
+        response = admin_client.get(url)
+
+        messages = [str(m) for m in response.context["messages"]]
+        assert len(messages) == 1
+        assert "description [mi]" in messages[0]
+        assert "<script> element" in messages[0]

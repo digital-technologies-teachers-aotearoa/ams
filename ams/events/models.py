@@ -8,6 +8,7 @@ from djmoney.models.fields import MoneyField
 from tinymce.models import HTMLField
 
 from ams.entities.models import Entity
+from ams.utils.html_sanitiser import validate_display_safe_html
 
 
 class Region(models.Model):
@@ -54,7 +55,7 @@ class Location(models.Model):
         null=True,
         blank=True,
     )
-    description = HTMLField(blank=True)
+    description = HTMLField(blank=True, validators=[validate_display_safe_html])
     latitude = models.DecimalField(
         max_digits=9,
         decimal_places=6,
@@ -95,7 +96,7 @@ class Location(models.Model):
 class Series(models.Model):
     name = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=30)
-    description = HTMLField()
+    description = HTMLField(validators=[validate_display_safe_html])
     logo = models.ImageField(
         blank=True,
         upload_to="events/series/",
@@ -117,7 +118,7 @@ class Event(models.Model):
         INVITE_ONLY = 4, _("This event is invite only")
 
     name = models.CharField(max_length=200)
-    description = HTMLField()
+    description = HTMLField(validators=[validate_display_safe_html])
     slug = AutoSlugField(populate_from="_slug_source", always_update=False, null=True)
     published = models.BooleanField(default=False)
     show_schedule = models.BooleanField(default=False)
@@ -242,7 +243,7 @@ class Event(models.Model):
 
 class Session(models.Model):
     name = models.CharField(max_length=200)
-    description = HTMLField(blank=True)
+    description = HTMLField(blank=True, validators=[validate_display_safe_html])
     url = models.URLField(blank=True)
     url_label = models.CharField(max_length=200, blank=True)
     start = models.DateTimeField()
