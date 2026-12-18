@@ -1,6 +1,10 @@
 # Config for Dependabot updates. See Documentation here:
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
+# Cooldowns give the community time to spot a compromised or broken release before
+# it is proposed here. They don't delay security updates. The semver-specific
+# options aren't supported for GitHub Actions, Docker or Docker Compose.
+
 version: 2
 updates:
   # Update GitHub actions in workflows
@@ -9,6 +13,8 @@ updates:
     # Every weekday
     schedule:
       interval: 'daily'
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:
@@ -18,7 +24,7 @@ updates:
 
   # Enable version updates for Docker
   - package-ecosystem: 'docker'
-    # Look for a `Dockerfile` in the `compose/local/django` directory
+    # Look for a `Dockerfile` in the listed directories
     directories:
       - 'compose/local/django/'
       - 'compose/local/docs/'
@@ -26,11 +32,16 @@ updates:
     # Every weekday
     schedule:
       interval: 'daily'
-    # Ignore minor version updates (3.10 -> 3.11) but update patch versions
+    cooldown:
+      default-days: 7
+    # Ignore major version updates, and also minor version updates for Python
+    # (3.13 -> 3.14) as they need a coordinated upgrade.
     ignore:
       - dependency-name: '*'
         update-types:
           - 'version-update:semver-major'
+      - dependency-name: 'python'
+        update-types:
           - 'version-update:semver-minor'
     groups:
       docker-python:
@@ -40,16 +51,13 @@ updates:
       prefix: 'chore(deps)'
 
   - package-ecosystem: 'docker'
-    # Look for a `Dockerfile` in the listed directories
-    directories:
-      - 'compose/local/node/'
-      - 'compose/production/aws/'
-      - 'compose/production/postgres/'
-      - 'compose/production/traefik/'
-      - 'compose/production/nginx/'
+    # Look for a `Dockerfile` in the `compose/local/node` directory
+    directory: 'compose/local/node/'
     # Every weekday
     schedule:
       interval: 'daily'
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'chore(deps)'
 
@@ -58,6 +66,8 @@ updates:
     directory: '/'
     schedule:
       interval: 'daily'
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: '*postgres*'
         versions:
@@ -65,7 +75,7 @@ updates:
     commit-message:
       prefix: 'chore(deps)'
 
-  # Enable version updates for Python/Pip - Production
+  # Enable version updates for Python/Pip
   - package-ecosystem: 'pip'
     # Look for a `requirements.txt` in the `root` directory
     # also 'setup.cfg', '.python-version' and 'requirements/*.txt'
@@ -73,6 +83,9 @@ updates:
     # Every weekday
     schedule:
       interval: 'daily'
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     groups:
       python:
         update-types:
@@ -87,11 +100,14 @@ updates:
 
   # Enable version updates for javascript/npm
   - package-ecosystem: 'npm'
-    # Look for a `packages.json` in the `root` directory
+    # Look for a `package.json` in the `root` directory
     directory: '/'
     # Every weekday
     schedule:
       interval: 'daily'
+    # Matches `min-release-age` in .npmrc, as npm refuses to install newer releases
+    cooldown:
+      default-days: 14
     groups:
       javascript:
         update-types:
