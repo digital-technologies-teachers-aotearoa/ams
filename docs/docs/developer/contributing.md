@@ -92,6 +92,51 @@ Additionally, the database will be available on `localhost:5432`.
     mypy ams
     ```
 
+### End-to-end tests
+
+The Django tests run in the development image, so a small set of browser tests checks the production image.
+They run the deployment steps on an empty database and start the website with the production settings.
+Then they log in, publish a page in the CMS, and open the Django admin.
+A test also fails if a page has a JavaScript error, or if something it needs doesn't load.
+
+CI runs the tests on pull requests into the main branch, and again before publishing an image from it.
+An image is only published if they pass.
+To run them yourself:
+
+```bash
+docker build --file compose/production/django/Dockerfile --tag ams-django .
+docker compose --file e2e/docker-compose.yml run --build tests
+```
+
+If they fail, look at the logs of the website and of the deployment steps:
+
+```bash
+docker compose --file e2e/docker-compose.yml logs website deploy
+```
+
+Each failed test also has a trace, which shows the page and its network requests at every step.
+Copy the traces to `test-results/`, then open a `trace.zip` file at [trace.playwright.dev](https://trace.playwright.dev/).
+For a failure in CI, download `e2e-traces` from the workflow run instead.
+
+```bash
+docker compose --file e2e/docker-compose.yml cp --all tests:/tmp/test-results .
+```
+
+Afterwards, remove the containers and database:
+
+```bash
+docker compose --file e2e/docker-compose.yml down --volumes --remove-orphans
+```
+
+Emails, uploaded files and billing aren't covered, as the production settings only support real services for them.
+
+When adding a test, follow Playwright's [best practices](https://playwright.dev/docs/best-practices):
+
+- Put it in the file in `e2e/tests/` for that part of the website, and move steps that several tests need to `e2e/helpers.js`.
+- Import `test` and `expect` from `e2e/fixtures.js`, which adds the checks for errors and blocks other websites.
+- Find elements the way a user would, such as `getByRole` or `getByLabel`, rather than by CSS selector or ID.
+- Don't rely on other tests, as they run in parallel and share a database.
+
 ### Justfile shortcuts
 
 The repository includes a `justfile` with common tasks.

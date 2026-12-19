@@ -1,7 +1,8 @@
-#!/bin/bash
+#!/bin/sh
+
+# The production image has no bash or other command line tools, only /bin/sh and Python.
 
 set -o errexit
-set -o pipefail
 set -o nounset
 
 # Set default PostgreSQL user if not provided
@@ -10,14 +11,9 @@ if [ -z "${POSTGRES_USER:-}" ]; then
     export POSTGRES_USER="${base_postgres_image_default_user}"
 fi
 
-# First, wait for the PostgreSQL port to be available
-echo "Waiting for PostgreSQL to be available at ${POSTGRES_HOST}:${POSTGRES_PORT}..."
-wait-for-it "${POSTGRES_HOST}:${POSTGRES_PORT}" -t 120
-
-echo "PostgreSQL port is open, verifying database is ready..."
-
-# Now verify the database is actually ready by attempting to connect
+# Wait until the database is ready by attempting to connect
 # Using Python since we have Django and psycopg available
+echo "Waiting for PostgreSQL to be available at ${POSTGRES_HOST}:${POSTGRES_PORT:-5432}..."
 python << 'END'
 import sys
 import time

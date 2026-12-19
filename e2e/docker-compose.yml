@@ -1,0 +1,77 @@
+# Runs the end-to-end tests against the production image, with an empty database.
+# See docs/docs/developer/contributing.md for how to use it.
+name: ams-e2e
+
+x-django: &django
+  image: ams-django
+  # Only test the image built from this repository, never one from a registry
+  pull_policy: never
+  env_file:
+    - ../compose/production/django/build.env
+  environment:
+    DJANGO_SECRET_KEY: e2e
+    DJANGO_ADMIN_URL: admin/
+    DJANGO_ALLOWED_HOSTS: localhost
+    # There is no HTTPS here, as a host handles it outside of the container
+    DJANGO_SECURE_SSL_REDIRECT: 'False'
+    AMS_ENABLED_LANGUAGES: en,mi
+    POSTGRES_HOST: postgres
+    POSTGRES_DB: ams
+    POSTGRES_USER: ams
+    POSTGRES_PASSWORD: e2e
+    # Nothing listens here, so logs aren't sent anywhere
+    LOGTAIL_INGESTING_HOST: localhost
+  # Stricter than most hosts, to check that the image doesn't rely on anything more
+  read_only: true
+  tmpfs: /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  tests:
+    image: ams-e2e
+    build:
+      context: ..
+      dockerfile: compose/local/node/Dockerfile
+    command: npx playwright test --config e2e
+    depends_on:
+      website:
+        condition: service_healthy
+    # Lets the browser use http://localhost:5000. Browsers only accept the secure cookies that the
+    # production settings use over HTTPS, or from localhost.
+    network_mode: service:website
+    volumes:
+      - .:/app/e2e:ro
+
+  website:
+    <<: *django
+    command: /start-web.sh
+    depends_on:
+      deploy:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          'import socket; socket.create_connection(("localhost", 5000))',
+        ]
+      interval: 2s
+      retries: 15
+
+  deploy:
+    <<: *django
+    command: sh -c "python /app/manage.py deploy_steps && python /app/manage.py create_sample_admin"
+    depends_on:
+      - postgres
+
+  postgres:
+    # Keep in step with docker-compose.yml
+    image: docker.io/postgres:18
+    environment:
+      POSTGRES_DB: ams
+      POSTGRES_USER: ams
+      POSTGRES_PASSWORD: e2e

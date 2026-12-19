@@ -125,6 +125,58 @@ jobs:
       - name: Build MkDocs documentation
         run: docker compose run --rm --user "$(id -u):$(id -g)" docs build
 
+  # Only runs on pull requests, as it takes a while. On the main branch, publish-image runs the same
+  # tests on the image it's about to publish.
+  e2e-test:
+    name: Run end-to-end tests
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build Django image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: compose/production/django/Dockerfile
+          load: true
+          tags: ams-django
+          cache-from: type=gha,scope=django
+
+      - name: Build end-to-end test image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: compose/local/node/Dockerfile
+          load: true
+          tags: ams-e2e
+          cache-from: type=gha,scope=node-cached-tests
+
+      - name: Run end-to-end tests
+        run: docker compose --file e2e/docker-compose.yml run tests
+
+      - name: Show container logs
+        if: failure()
+        run: docker compose --file e2e/docker-compose.yml logs
+
+      - name: Copy test traces
+        if: failure()
+        run: docker compose --file e2e/docker-compose.yml cp --all tests:/tmp/test-results .
+
+      - name: Upload test traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-traces
+          path: test-results
+          retention-days: 5
+
   publish-image:
     name: Build and push image
     environment: dev
@@ -146,6 +198,46 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - name: Build end-to-end test image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: compose/local/node/Dockerfile
+          load: true
+          tags: ams-e2e
+          cache-from: type=gha,scope=node-cached-tests
+
+      - name: Build Django image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: compose/production/django/Dockerfile
+          load: true
+          tags: ams-django
+          cache-from: type=gha,scope=django
+          cache-to: type=gha,scope=django,mode=max
+          # Always download the latest Debian packages, so security fixes are included
+          no-cache-filters: runtime-files
+
+      - name: Run end-to-end tests
+        run: docker compose --file e2e/docker-compose.yml run tests
+
+      - name: Show container logs
+        if: failure()
+        run: docker compose --file e2e/docker-compose.yml logs
+
+      - name: Copy test traces
+        if: failure()
+        run: docker compose --file e2e/docker-compose.yml cp --all tests:/tmp/test-results .
+
+      - name: Upload test traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-traces
+          path: test-results
+          retention-days: 5
+
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -153,7 +245,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Django image
+      # Reuses the layers built above, so the image that was tested is the one published. Don't add
+      # no-cache-filters here, as it would download the Debian packages again.
+      - name: Push Django image
         id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -165,8 +259,6 @@ jobs:
             ghcr.io/${{ github.repository }}-django:${{ github.sha }}
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=django
-          cache-to: type=gha,scope=django,mode=max
 
       - name: Deploy to DigitalOcean App Platform (ams-dev)
         # Disabled

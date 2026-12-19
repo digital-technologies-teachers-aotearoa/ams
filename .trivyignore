@@ -1,0 +1,7 @@
+# Findings accepted for both Trivy scans in .github/workflows/security.yml. Explain every entry.
+# Vulnerabilities without a fix are deliberately not listed, so they stay visible in the report.
+
+# No HEALTHCHECK in a Dockerfile. DigitalOcean App Platform and Kubernetes ignore it and use health
+# checks of their own, and the other images are only used for development. This also covers the
+# example Dockerfile inside the wagtail package.
+DS-0026
