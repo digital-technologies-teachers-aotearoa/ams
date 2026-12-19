@@ -3,7 +3,6 @@ volumes:
   ams_data_store_data: {}
   ams_discourse_data: {}
   ams_discourse_postgres: {}
-  ams_discourse_postgres_data: {}
   ams_file_store_data: {}
   ams_node_modules: {}
 
@@ -34,7 +33,7 @@ services:
     command: sleep infinity
 
   postgres:
-    image: docker.io/postgres:18
+    image: docker.io/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     container_name: ams_postgres
     volumes:
       - ams_postgres_data:/var/lib/postgresql
@@ -44,7 +43,7 @@ services:
       - ./.envs/.local/postgres.ini
 
   mailpit:
-    image: docker.io/axllent/mailpit:latest
+    image: docker.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     container_name: ams_mailpit
     ports:
       - '8025:8025'
@@ -67,7 +66,7 @@ services:
       - '3001:3001'
 
   discourse:
-    image: discourse/discourse:2026.7.6
+    image: discourse/discourse:2026.7.6@sha256:03224e45bd979bdaf1307a6bb8df80dd8e9e9eb5cd3f4ad85d869291a35303cb
     container_name: ams_discourse
     depends_on:
       - discourse_postgres
@@ -81,7 +80,7 @@ services:
       - ./.envs/.local/discourse.ini
 
   discourse-init:
-    image: discourse/discourse:2026.7.6
+    image: discourse/discourse:2026.7.6@sha256:03224e45bd979bdaf1307a6bb8df80dd8e9e9eb5cd3f4ad85d869291a35303cb
     container_name: ams_discourse-init
     depends_on:
       - discourse
@@ -95,16 +94,15 @@ services:
     command: '/usr/local/bin/run-init.sh'
 
   discourse_postgres:
-    image: discourse/postgres
+    image: discourse/postgres:pg18@sha256:87973ea22a0067c4ad99871a7f1d705a5ddf21d0cb0f9061588e3b3b4d195e06
     container_name: ams_discourse_postgres
     volumes:
       - ams_discourse_postgres:/var/lib/postgresql
-      - ams_discourse_postgres_data:/var/lib/postgresql/data
     env_file:
       - ./.envs/.local/discourse_postgres.ini
 
   data-store:
-    image: valkey/valkey:9.2-alpine
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
     container_name: ams_data-store
     volumes:
       - ams_data_store_data:/data
@@ -125,7 +123,7 @@ services:
       - ./docs/:/docs:z
 
   file-store:
-    image: rustfs/rustfs:1.0.7
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
     container_name: ams_file_store
     command: ['/data']
     env_file:
@@ -147,7 +145,7 @@ services:
       start_period: 40s
 
   file-store-init:
-    image: rustfs/rc:v0.1.38
+    image: rustfs/rc:v0.1.38@sha256:3c080aff53f0d3b06554fd08711d05c80be40bd7e56001874d7df5e18d5ec88a
     container_name: ams_file_store_init
     depends_on:
       file-store:

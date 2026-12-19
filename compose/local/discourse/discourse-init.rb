@@ -24,7 +24,8 @@ end
 ordered_settings = [
   ['email_editable', false],
   ['discourse_connect_url', 'http://localhost:3000/forum/sso'],
-  ['discourse_connect_secret', 'changeme']
+  # Must match DISCOURSE_CONNECT_SECRET in .envs/.local/django.ini, and be at least 10 characters
+  ['discourse_connect_secret', 'changeme-local-only']
 ]
 
 # Other settings

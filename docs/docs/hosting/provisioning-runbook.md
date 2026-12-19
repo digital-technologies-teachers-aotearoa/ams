@@ -33,7 +33,7 @@ Provision each client with their own small GitOps repository, following the patt
 - A GitHub Actions workflow per environment (`deploy-uat.yml`, `deploy-prod.yml`), triggered on push to that environment's path, deploying via `digitalocean/app_action/deploy@v2` with `project_id` and `app_spec_location` pointing at that environment's files.
 - Secrets (`DJANGO_SECRET_KEY`, storage keys, `XERO_*`, etc.) stored in a GitHub Environment per deployment target and injected as `env:` on the deploy step — never committed to the repo.
 
-The AMS project's own `.do/app.yaml` (see [AMS project development site](../developer/project-dev-site.md)) is a second, simpler working example of the same App Platform spec syntax (job/component structure, instance sizing) — useful as a syntax reference, but `dtta-website`'s split-by-environment repo is the structure to actually follow for a client.
+The AMS project's own `.do/app.yaml` (see [AMS project development site](../developer/project-dev-site.md)) is a second, simpler example of the same App Platform spec syntax (job/component structure, instance sizing) — useful as a syntax reference, but `dtta-website`'s split-by-environment repo is the structure to actually follow for a client.
 
 None of this needs to be written by hand up front.
 For the initial stand-up, it's fine (and often easier) to create each app through DigitalOcean's own web console — this is also the simplest way to attach UAT's database: the console's database-creation step offers **Dev Database** as a plain option, rather than requiring you to already know that a bare `engine: PG` entry with no `cluster_name` is what produces one in the YAML (§5).

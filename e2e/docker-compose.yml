@@ -70,7 +70,7 @@ services:
 
   postgres:
     # Keep in step with docker-compose.yml
-    image: docker.io/postgres:18
+    image: docker.io/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     environment:
       POSTGRES_DB: ams
       POSTGRES_USER: ams

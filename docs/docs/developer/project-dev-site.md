@@ -1,16 +1,17 @@
 # AMS project development site
 
-This page is about the AMS project's own development site, hosted by DigitalOcean and used by contributors to preview `main`.
+This page is about the AMS project's own development site, which was hosted by DigitalOcean and used by contributors to preview `main`.
+**The site is offline, and nothing is deployed to it at the moment.**
 It is not about deploying your own AMS instance — see [Deployment](../hosting/deployment.md) for that, or the [worked example](../hosting/provisioning-runbook.md) if you're the provider standing up a client instance on the project's DigitalOcean stack.
 
-## What it is
+## What it was
 
-When the [GitHub Container Registry](https://github.com/digital-technologies-teachers-aotearoa/ams/pkgs/container/ams-django) image is built (on every push to `main`), it's automatically deployed to this development environment.
-It's available at [django-rnnrj.ondigitalocean.app](https://django-rnnrj.ondigitalocean.app/).
+Every push to `main` used to deploy the latest [GitHub Container Registry](https://github.com/digital-technologies-teachers-aotearoa/ams/pkgs/container/ams-django) image to this site.
+The image is still built and published, but the step that deploys it is disabled in `.github/workflows/ci.yml`.
 
-## How it's managed
+## How it's configured
 
-This site is managed by the [`.do/app.yaml`](https://github.com/digital-technologies-teachers-aotearoa/ams/blob/main/.do/app.yaml) configuration file in the repository root.
+The site is described by the [`.do/app.yaml`](https://github.com/digital-technologies-teachers-aotearoa/ams/blob/main/.do/app.yaml) configuration file in the repository root.
 Deploying this file overrides any configuration made directly on the DigitalOcean website, so changes belong in the file, not made by hand in the DigitalOcean console.
 
 All [secrets are stored within GitHub](https://github.com/digital-technologies-teachers-aotearoa/ams/settings/environments/9546005305/edit) and are available to the GitHub Actions workflow.

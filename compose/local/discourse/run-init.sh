@@ -6,6 +6,9 @@ set -eo pipefail
 
 echo "run-init.sh starting..."
 
+# The image doesn't set a working directory, and bundle needs the Gemfile
+cd /var/www/discourse
+
 # Make Git accept the repo ownership (fixes 'detected dubious ownership' error)
 git config --global --add safe.directory /var/www/discourse || true
 echo "Added /var/www/discourse to git safe.directory"

@@ -22,56 +22,87 @@ updates:
     commit-message:
       prefix: 'chore(deps)'
 
+  # Enable version updates for pre-commit hooks
+  - package-ecosystem: 'pre-commit'
+    directory: '/'
+    # Every weekday
+    schedule:
+      interval: 'daily'
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'chore(deps)'
+
   # Enable version updates for Docker
   - package-ecosystem: 'docker'
     # Look for a `Dockerfile` in the listed directories
     directories:
+      - 'compose/ci/semgrep/'
       - 'compose/local/django/'
       - 'compose/local/docs/'
+      - 'compose/local/node/'
       - 'compose/production/django/'
     # Every weekday
     schedule:
       interval: 'daily'
     cooldown:
       default-days: 7
-    # Ignore major version updates, and also minor version updates for Python
-    # (3.13 -> 3.14) as they need a coordinated upgrade.
+    # Dependabot only proposes the newest version that isn't ignored. Allowing Python 3.14
+    # would stop it proposing patches for 3.13, which include security fixes. To move to a
+    # new version of Python, see docs/docs/developer/dependencies.md.
     ignore:
-      - dependency-name: '*'
-        update-types:
-          - 'version-update:semver-major'
       - dependency-name: 'python'
         update-types:
+          - 'version-update:semver-major'
           - 'version-update:semver-minor'
+      - dependency-name: 'astral-sh/uv'
+        update-types:
+          - 'version-update:semver-major'
+    # Each group updates every directory in one PR, as `check_runtime_versions` fails if the
+    # Dockerfiles don't match. Node is separate as its major updates need manual changes, and
+    # Semgrep is separate as .semgrepignore needs checking.
     groups:
+      docker-node:
+        patterns:
+          - 'node'
       docker-python:
         patterns:
           - '*'
-    commit-message:
-      prefix: 'chore(deps)'
-
-  - package-ecosystem: 'docker'
-    # Look for a `Dockerfile` in the `compose/local/node` directory
-    directory: 'compose/local/node/'
-    # Every weekday
-    schedule:
-      interval: 'daily'
-    cooldown:
-      default-days: 7
+        exclude-patterns:
+          - 'node'
+          - 'semgrep/semgrep'
     commit-message:
       prefix: 'chore(deps)'
 
   # Enable version updates for Docker Compose images
   - package-ecosystem: 'docker-compose'
-    directory: '/'
+    # Look for a `docker-compose.yml` in the listed directories
+    directories:
+      - '/'
+      - 'e2e/'
     schedule:
       interval: 'daily'
     cooldown:
       default-days: 7
+    # The hosted databases set the version of PostgreSQL. After upgrading them, raise this.
     ignore:
-      - dependency-name: '*postgres*'
+      - dependency-name: 'postgres'
         versions:
           - '>= 19.0.0'
+      # Discourse sets the version of PostgreSQL it supports
+      - dependency-name: 'discourse/postgres'
+        update-types:
+          - 'version-update:semver-major'
+    # Updates both directories in one PR, as `check_runtime_versions` fails if they don't
+    # match. Other images still get their own PRs.
+    groups:
+      docker-postgres:
+        patterns:
+          - 'postgres'
     commit-message:
       prefix: 'chore(deps)'
 

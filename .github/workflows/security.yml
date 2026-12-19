@@ -22,29 +22,30 @@ jobs:
   semgrep:
     name: Semgrep code scan
     runs-on: ubuntu-latest
-    container:
-      # Dependabot doesn't update workflow container images, so bump this by hand. Also
-      # check whether Semgrep's default ignore list, copied to .semgrepignore, has changed.
-      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Build Semgrep image
+        run: docker build --tag semgrep compose/ci/semgrep
+
       # The excluded rules flag every {% blocktranslate %} and {% translate ... as %}.
       # Django autoescapes variables in both, and most hits are .txt/.mjml emails.
       - name: Scan with Semgrep
         run: >-
-          semgrep scan --config auto --json --output semgrep.json
+          docker run --rm --volume "$PWD:/src:ro" semgrep
+          semgrep scan --config auto --json
           --exclude-rule python.django.security.audit.xss.template-blocktranslate-no-escape.template-blocktranslate-no-escape
           --exclude-rule python.django.security.audit.xss.template-translate-as-no-escape.template-translate-as-no-escape
+          > "$RUNNER_TEMP/semgrep.json"
 
       - name: Upload Semgrep results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: semgrep-results
-          path: semgrep.json
+          path: ${{ runner.temp }}/semgrep.json
           retention-days: 5
 
   trivy:

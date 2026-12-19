@@ -39,20 +39,21 @@
 #   creation. PATH puts the virtual environment first, so `python` and `gunicorn` resolve to it.
 #
 # Rebuild triggers (cache busting hints):
-#   - Changes to package.json or package-lock.json => re-run npm ci + asset build.
+#   - Changes to package.json, package-lock.json or .npmrc => re-run npm ci + asset build.
 #   - Changes to pyproject.toml or uv.lock => rebuild virtual environment layer.
 #   - Changes to application code => rebuild assets, translations and static files.
 #
 ###################################################################################################
 
 # ---- Stage 1: Frontend asset build (Node) -------------------------------------------------------
-FROM docker.io/node:24.6-bookworm-slim@sha256:9b741b28148b0195d62fa456ed84dd6c953c1f17a3761f3e6e6797a754d9edff AS client-builder
+FROM docker.io/node:26.15-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e AS client-builder
 
 ARG APP_HOME=/app
 WORKDIR ${APP_HOME}
 
-COPY ./package.json ./package-lock.json ${APP_HOME}/
-# Install JS dependencies; cache will be reused unless package.json or the lockfile changes.
+# .npmrc makes npm refuse to install if Node doesn't match `engines` in package.json.
+COPY ./package.json ./package-lock.json ./.npmrc ${APP_HOME}/
+# Install JS dependencies; cache will be reused unless one of these files changes.
 RUN npm ci && npm cache clean --force
 COPY . ${APP_HOME}
 # Produce production-grade static assets (e.g. minified JS/CSS)
