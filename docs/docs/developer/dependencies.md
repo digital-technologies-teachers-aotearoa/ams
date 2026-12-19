@@ -71,6 +71,33 @@ Update the lockfile with:
 docker compose run --rm --entrypoint npm node install
 ```
 
+## Debian packages in the production image
+
+The production image is based on [distroless](https://github.com/GoogleContainerTools/distroless), which has no package manager.
+The few Debian packages it needs are listed in the `runtime-files` stage of `compose/production/django/Dockerfile`, and unpacked into the image.
+
+The build checks that Django starts and that every compiled Python package loads.
+If an update needs a library that isn't in the image, the build fails with an error like this:
+
+```text
+ImportError: libexample.so.1: cannot open shared object file: No such file or directory
+```
+
+Find the package that contains the file by searching for it on [packages.debian.org](https://packages.debian.org/) under "Search the contents of packages", with the distribution set to `trixie`.
+Then add the package to the list.
+
+The [end-to-end tests](contributing.md#end-to-end-tests) then check that the website works in the finished image.
+
+Parts of Python's standard library that the website doesn't use are missing for the same reason, such as `sqlite3`, `lzma` and `bz2`.
+If an update needs one, add the Debian package for the library it names.
+
+The versions aren't pinned, because Debian removes old versions when it releases a security fix.
+Each published image downloads the latest ones.
+The exceptions are `ca-certificates` and `tzdata`, which come from the distroless image and update with it.
+
+The `python` and `distroless` images must use the same Debian release.
+Dependabot updates both within Debian 13 (Trixie), but moving to Debian 14 means changing both by hand in the same pull request.
+
 ## Images not updated by Dependabot
 
 The Semgrep image in `.github/workflows/security.yml` needs to be updated by hand, as Dependabot doesn't update container images in workflows.

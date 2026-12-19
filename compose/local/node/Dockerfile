@@ -1,8 +1,5 @@
 FROM docker.io/node:26.15-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e
 
-# Allow conditional user setting (default to node, can override with --build-arg RUN_USER=root)
-ARG RUN_USER=node
-
 WORKDIR /app
 
 # Change ownership of the working directory to the existing node user (uid 1000, gid 1000)
@@ -28,6 +25,10 @@ COPY --chown=node:node ./compose/local/node/entrypoint.sh /entrypoint.sh
 # Switch to root temporarily to chmod the entrypoint
 USER root
 RUN chmod +x /entrypoint.sh
+
+# Allow conditional user setting (default to node, can override with --build-arg RUN_USER=root).
+# Set last, so that builds for either user can share the cached layers above.
+ARG RUN_USER=node
 USER ${RUN_USER}
 
 ENV PATH=./node_modules/.bin/:$PATH

@@ -15,6 +15,17 @@ AMS runs as a single container, running gunicorn only to serve HTTP requests —
 There is no separate background worker process or task queue: scheduled/background work (currently just syncing Xero invoice updates) runs as a one-off invocation of a management command on whatever schedule your platform provides (e.g. a cron job or a scheduled-job feature), not a long-running worker.
 See [Deployment steps](#deployment-steps) below for the management commands involved.
 
+### What the image contains
+
+The image is based on [distroless](https://github.com/GoogleContainerTools/distroless) Debian, and contains only what the website needs to run.
+This leaves an attacker less to work with, but it also affects how you run and debug the container:
+
+- The only command line tools are `/bin/sh` and Python.
+  There is no `bash`, `ls`, `curl` or package manager, so install nothing at runtime and use `python manage.py` for maintenance tasks.
+- It runs as an unprivileged user (ID `65532`) that can't change the application's files.
+- The application only writes to `/tmp`, so the container can run with a read-only filesystem if `/tmp` is writable.
+- Static files are collected when the image is built, so there is no need to run `collectstatic`.
+
 ## Requirements
 
 - PostgreSQL database.
