@@ -60,7 +60,6 @@ RUN groupadd --gid 1000 dev-user \
 RUN apt-get update && apt-get install --no-install-recommends -y \
   # psycopg dependencies
   libpq5 \
-  wait-for-it \
   # Translations dependencies
   gettext \
   # cleaning up unused files

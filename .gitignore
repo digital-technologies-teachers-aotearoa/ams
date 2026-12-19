@@ -300,5 +300,8 @@ docs/site/
 .claude/
 .playwright-mcp/
 
+# Traces copied from failed end-to-end tests
+/test-results/
+
 # Scanner output and remediation notes.
 /security/

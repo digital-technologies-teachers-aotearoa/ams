@@ -1,12 +1,10 @@
-#!/bin/bash
+#!/bin/sh
+
+# The production image has no bash or other command line tools, only /bin/sh and Python.
+# Static files are collected when the image is built.
 
 set -o errexit
-set -o pipefail
 set -o nounset
-
-echo "[START-WEB] Collecting static files..."
-python /app/manage.py collectstatic --noinput
-echo "[START-WEB] Static files collected successfully"
 
 echo "[START-WEB] Starting gunicorn..."
 exec gunicorn config.wsgi \
