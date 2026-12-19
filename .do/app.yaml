@@ -5,7 +5,7 @@ alerts:
 databases:
   - engine: PG
     name: db
-    version: '16'
+    version: '18'
 domains:
   - domain: ams-dev.dtta.org.nz
     type: PRIMARY

@@ -72,6 +72,9 @@ jobs:
       - name: Check settings glossary is in sync with base.py
         run: docker compose run --rm django python manage.py check_settings_glossary
 
+      - name: Check runtime versions match
+        run: docker compose run --rm django python manage.py check_runtime_versions
+
       - name: Generate static files for tests
         run: docker compose run --rm node npm run build
 

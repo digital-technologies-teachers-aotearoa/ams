@@ -83,3 +83,14 @@ Verifies every client-decidable `AMS_*` setting in `config/settings/base.py` has
   ```bash
   python manage.py check_settings_glossary
   ```
+
+## `check_runtime_versions`
+
+Verifies that every file declaring a version of Node, Python, Debian or PostgreSQL declares the same one. Fails loudly (non-zero exit) and lists each file and version if they don't match. Runs in CI on every PR — see [Runtime versions](dependencies.md#runtime-versions).
+
+- Arguments: none.
+- Example:
+
+  ```bash
+  python manage.py check_runtime_versions
+  ```

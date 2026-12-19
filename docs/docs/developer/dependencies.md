@@ -1,15 +1,16 @@
 # Dependencies
 
 Every dependency is installed from a lockfile that records a hash for each package, so a build fails if a download doesn't match what was reviewed.
-Base images are pinned by digest for the same reason.
+Images are pinned by digest, and pre-commit hooks by commit, for the same reason.
 
-| Dependencies | Declared in | Locked in | Installed with |
-| --- | --- | --- | --- |
-| Python | `pyproject.toml` | `uv.lock` | [uv](https://docs.astral.sh/uv/) |
-| JavaScript | `package.json` | `package-lock.json` | `npm ci` |
-| Base images | `FROM` lines in `compose/` | The digest after `@` | Docker |
+| Dependencies     | Declared in                                                     | Locked in              | Installed with                   |
+| ---------------- | --------------------------------------------------------------- | ---------------------- | -------------------------------- |
+| Python           | `pyproject.toml`                                                | `uv.lock`              | [uv](https://docs.astral.sh/uv/) |
+| JavaScript       | `package.json`                                                  | `package-lock.json`    | `npm ci`                         |
+| Images           | `FROM` lines in `compose/`, and both `docker-compose.yml` files | The digest after `@`   | Docker                           |
+| Pre-commit hooks | `.pre-commit-config.yaml`                                       | The commit after `rev` | pre-commit                       |
 
-Dependabot proposes updates to all of these.
+Dependabot proposes updates to all of these, apart from the [build tool pins](#build-tool-pins).
 Always commit a lockfile together with the file it locks, as builds fail if the two disagree.
 
 ## Python
@@ -18,12 +19,12 @@ Python packages are installed into `/opt/venv`, outside `/app`, because the repo
 
 `pyproject.toml` splits them into groups:
 
-| Group | Used by |
-| --- | --- |
-| `dependencies` | Everywhere except the documentation image |
-| `production` | The production image, and development through the `dev` group |
-| `dev` | The development image only |
-| `docs` | The documentation image only |
+| Group          | Used by                                                       |
+| -------------- | ------------------------------------------------------------- |
+| `dependencies` | Everywhere except the documentation image                     |
+| `production`   | The production image, and development through the `dev` group |
+| `dev`          | The development image only                                    |
+| `docs`         | The documentation image only                                  |
 
 Run uv inside the `django` container, so that everyone uses the same version of it:
 
@@ -95,9 +96,54 @@ The versions aren't pinned, because Debian removes old versions when it releases
 Each published image downloads the latest ones.
 The exceptions are `ca-certificates` and `tzdata`, which come from the distroless image and update with it.
 
-The `python` and `distroless` images must use the same Debian release.
-Dependabot updates both within Debian 13 (Trixie), but moving to Debian 14 means changing both by hand in the same pull request.
+## Runtime versions
 
-## Images not updated by Dependabot
+Development, CI and production must use the same versions of Node, Python, Debian and PostgreSQL.
+Each version is declared in several files, so CI runs a command that fails if they don't match.
+When it fails, it lists every file that declares the version, which shows what still needs to change:
 
-The Semgrep image in `.github/workflows/security.yml` needs to be updated by hand, as Dependabot doesn't update container images in workflows.
+```bash
+docker compose exec django python manage.py check_runtime_versions
+```
+
+It can't see the app specs of client sites, as they are in their own repositories.
+
+### Node
+
+Dependabot updates the `node` images in one pull request.
+A new major version also needs `engines` changed in `package.json`, as `engine-strict` in `.npmrc` makes npm refuse to install with any other version.
+Also change `node` in `.pre-commit-config.yaml`, which sets the version used to run Prettier.
+
+### Python
+
+Dependabot updates the `python` images to new patch releases, such as 3.13.19.
+
+To move to a new version of Python:
+
+1. Change `requires-python` in `pyproject.toml`, then run `check_runtime_versions` to find the other files to change.
+2. Update the lockfile. The `django` container still has the old version of Python, so this lets uv download the new one:
+
+   ```bash
+   docker compose exec -e UV_PYTHON_DOWNLOADS=automatic django uv lock
+   ```
+
+3. Rebuild the images with `docker compose build django docs`.
+
+### Debian
+
+The `python` and `distroless` images in the production Dockerfile must use the same Debian release, as Python is compiled against one and runs on the other.
+
+### PostgreSQL
+
+The hosted databases decide which version to use, so upgrade those first.
+Then raise the PostgreSQL limit in `.github/dependabot.yml`, and Dependabot will update both `docker-compose.yml` files in one pull request.
+The version in `.do/app.yaml` needs to be changed by hand.
+
+The local Discourse database uses its own image, `discourse/postgres`.
+Only move it to a new major version once Discourse supports it.
+The image upgrades an existing database when it starts, which needs internet access.
+
+## Semgrep
+
+Dependabot updates the Semgrep image in `compose/ci/semgrep/Dockerfile`.
+Before merging an update, check whether Semgrep's default ignore list has changed, as `.semgrepignore` contains a copy of it.

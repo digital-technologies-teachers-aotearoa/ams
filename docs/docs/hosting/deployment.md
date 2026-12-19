@@ -7,7 +7,7 @@ By running this image, AMS can be deployed on any platform that supports Docker 
 This page describes what any deployment needs, independent of platform.
 
 For a worked example of applying this to one concrete stack, see [Worked example: DigitalOcean + Postmark + Cloudflare](provisioning-runbook.md) — it follows the requirements below using DigitalOcean App Platform, Postmark, and Cloudflare, adding the platform-specific steps (App Platform sizing, Spaces buckets, DNS) on top of what's documented here.
-For the AMS project's own development site (used by contributors, not client instances), see [AMS project development site](../developer/project-dev-site.md).
+For the AMS project's own development site (currently offline, and never used for client instances), see [AMS project development site](../developer/project-dev-site.md).
 
 ## Container architecture
 
