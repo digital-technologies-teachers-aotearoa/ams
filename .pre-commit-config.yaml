@@ -37,7 +37,7 @@ repos:
 
   # Run the Ruff linter.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4 # frozen: v0.17.7
     hooks:
       # Linter
       - id: ruff-check
@@ -46,7 +46,7 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/Riverside-Healthcare/djLint
-    rev: 766077ded5dfe6fd2b72aae500df37e233aaf1d2 # frozen: v1.54.2
+    rev: bc48d0c079c4355040aa3bd38b1a2de55114a973 # frozen: v1.54.8
     hooks:
       - id: djlint-reformat-django
       - id: djlint-django
