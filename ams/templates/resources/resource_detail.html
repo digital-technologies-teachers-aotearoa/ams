@@ -2,6 +2,10 @@
 
 {% load i18n icon sanitize %}
 
+{% block title %}
+  {{ resource.name }}
+{% endblock title %}
+
 {% block page_heading %}
   <div class="d-flex justify-content-between align-items-center">
     <div class="d-flex align-items-center gap-2">

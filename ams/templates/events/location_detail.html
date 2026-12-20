@@ -2,6 +2,10 @@
 
 {% load i18n static sanitize %}
 
+{% block title %}
+  {{ location.name }}
+{% endblock title %}
+
 {% block page_heading %}
   {% if perms.events %}
     <a href="{% url 'admin:events_location_change' location.id %}"

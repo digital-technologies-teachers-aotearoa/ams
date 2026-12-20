@@ -3,7 +3,19 @@
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
-  <head>{% include "includes/head.html" %}</head>
+  <head>
+    {% include "includes/head.html" %}
+    {# Must be in this file, as templates can't override blocks in an included file #}
+    <title>
+      {% block full_title %}
+        {% block title %}
+          {% firstof page.seo_title page.title %}
+        {% endblock title %}
+
+        | {{ settings.cms.AssociationSettings.association_short_name|default:'Association Management Software' }}
+      {% endblock full_title %}
+    </title>
+  </head>
   <body {% if page.css_id %}id="{{ page.css_id }}"{% endif %}
         class="min-vh-100 d-flex flex-column {% block bodyclass %}{% endblock bodyclass %}"
         data-bs-theme="{{ settings.cms.ThemeSettings.base_colour_mode }}">
