@@ -2,6 +2,10 @@
 
 {% load i18n static icon sanitize %}
 
+{% block title %}
+  {{ event.name }}
+{% endblock title %}
+
 {% block page_heading %}
   <div id="event-details" class="my-3">
     {% if perms.events %}

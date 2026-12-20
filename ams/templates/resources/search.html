@@ -2,6 +2,10 @@
 
 {% load i18n static crispy_forms_tags icon %}
 
+{% block title %}
+  {% trans "Search resources" %}
+{% endblock title %}
+
 {% block page_heading %}
   <div class="d-flex justify-content-between align-items-center">
     <h1>{% trans "Search resources" %}</h1>

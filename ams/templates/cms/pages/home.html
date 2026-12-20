@@ -2,6 +2,10 @@
 
 {% load wagtailcore_tags %}
 
+{% block full_title %}
+  {% firstof page.seo_title settings.cms.AssociationSettings.association_short_name 'Association Management Software' %}
+{% endblock full_title %}
+
 {% block content %}
   <div class="col-12 content-gap-spacing d-flex flex-column gap-5">{{ page.body }}</div>
 {% endblock content %}
