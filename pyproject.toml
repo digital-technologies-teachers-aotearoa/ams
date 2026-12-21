@@ -10,11 +10,10 @@ dependencies = [
   "filetype==1.2.0",
   "argon2-cffi==25.1.0",
   "whitenoise==6.12.0",
-  "redis==8.2.0",
+  "redis==8.2.1",
   "hiredis==3.5.0",
   "html2text==2025.4.15",
   "nh3==0.3.8",
-
   # Django
   "django==5.2.20",
   "django-environ==0.14.0",
@@ -32,15 +31,12 @@ dependencies = [
   "django-colorfield==0.14.0",
   "django-money==3.6.2",
   "django-modeltranslation==0.20.6",
-
   # Wagtail
   "wagtail==8.1.1",
   "wagtailmenus==4.2.0",
   "wagtail-color-panel==2.0.0",
-
   # Discourse
   "pydiscourse==1.7.0",
-
   # Billing
   "xero-python==16.0.0",
 ]
