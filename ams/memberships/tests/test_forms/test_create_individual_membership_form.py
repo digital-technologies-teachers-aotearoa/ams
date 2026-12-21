@@ -107,11 +107,13 @@ def test_archived_membership_option_not_in_queryset():
     """Test that archived membership options are excluded from form queryset."""
     user = UserFactory()
     active_option = MembershipOptionFactory(
+        name="Active option",
         type=MembershipOptionType.INDIVIDUAL,
         cost=0,
         archived=False,
     )
     archived_option = MembershipOptionFactory(
+        name="Archived option",
         type=MembershipOptionType.INDIVIDUAL,
         cost=0,
         archived=True,
