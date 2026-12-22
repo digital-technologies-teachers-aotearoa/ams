@@ -15,6 +15,7 @@ x-django: &django
     # There is no HTTPS here, as a host handles it outside of the container
     DJANGO_SECURE_SSL_REDIRECT: 'False'
     AMS_ENABLED_LANGUAGES: en,mi
+    AMS_EVENTS_ENABLED: 'True'
     POSTGRES_HOST: postgres
     POSTGRES_DB: ams
     POSTGRES_USER: ams

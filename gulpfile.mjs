@@ -125,6 +125,7 @@ function leafletVendorScripts() {
     [
       'node_modules/leaflet/dist/leaflet.js',
       'node_modules/leaflet.markercluster/dist/leaflet.markercluster.js',
+      `${paths.js}/_leaflet_icon_path.js`,
     ],
     { sourcemaps: true }
   )
