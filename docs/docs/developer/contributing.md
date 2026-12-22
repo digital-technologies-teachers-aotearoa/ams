@@ -100,7 +100,7 @@ Additionally, the database will be available on `localhost:5432`.
 The Django tests run in the development image, so a small set of browser tests checks the production image.
 They run the deployment steps on an empty database and start the website with the production settings.
 Then they log in, publish a page in the CMS, and open the Django admin.
-A test also fails if a page has a JavaScript error, or if something it needs doesn't load.
+A test also fails if a page has a JavaScript error, if something it needs doesn't load, or if the Content Security Policy blocks something.
 
 CI runs the tests on pull requests into the main branch, and again before publishing an image from it.
 An image is only published if they pass.
@@ -195,7 +195,23 @@ The `django-private.ini` file supports the following optional settings:
 
 - Keep changes focused; update docs for new features.
 - Write tests for new functionality and ensure coverage.
+- When fixing a bug, add a regression test that fails without the fix.
+    If a test isn't practical, explain why in the pull request.
 - Follow Django app structure (`models.py`, `views.py`, `urls.py`, `tests/`).
+
+### Coding standards
+
+Contributions must follow these style guides:
+
+| Language | Style guide | Checked by |
+| -------- | ----------- | ---------- |
+| Python | [PEP 8](https://peps.python.org/pep-0008/) and [Django's coding style](https://docs.djangoproject.com/en/stable/internals/contributing/writing-code/coding-style/), as set up in `pyproject.toml` | [Ruff](https://docs.astral.sh/ruff/) |
+| Django templates | [djLint's rules](https://www.djlint.com/docs/linter/), as set up in `pyproject.toml` | [djLint](https://www.djlint.com/) |
+| JavaScript, SCSS and YAML | [Prettier's code style](https://prettier.io/docs/options), as set up in `.pre-commit-config.yaml` | [Prettier](https://prettier.io/) |
+| Documentation | [Documentation conventions](docs-conventions.md) | Review |
+
+[pre-commit](https://pre-commit.com/) runs these tools, and CI must pass before a pull request can be merged.
+To run them before each commit, run `pre-commit install` once.
 
 ### Signing off your commits
 

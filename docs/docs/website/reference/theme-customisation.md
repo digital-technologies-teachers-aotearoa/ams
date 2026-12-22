@@ -116,6 +116,14 @@ The Custom CSS field allows you to add arbitrary CSS code that will be applied t
 
 Changes apply immediately but can cause unexpected behaviour if not tested thoroughly.
 
+## Advanced: Custom HTML
+
+The Custom HTML field adds HTML to the head of every page, such as an analytics script or a link to a web font.
+
+For security, browsers block scripts that your website doesn't expect.
+Scripts you add here are allowed, but some of them load more scripts from another website, which are blocked.
+If your analytics doesn't record any visits, ask your provider to allow that website.
+
 ## Save and reuse your theme
 
 Every field on this page — every colour, every dropdown (colour mode, sign in/sign up button style, separator type and width), the separator image, and the Custom CSS and Custom HTML boxes — can be saved to a file on your computer and loaded back in later.

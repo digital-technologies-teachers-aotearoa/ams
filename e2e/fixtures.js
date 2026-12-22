@@ -21,6 +21,11 @@ export const test = base.extend({
     await use(context);
   },
 
+  /** What the Content Security Policy blocked during the test. */
+  cspViolations: async ({}, use) => {
+    await use([]);
+  },
+
   /**
    * A page that also fails the test if something goes wrong in the background, even if every step in
    * the test passes:
@@ -28,12 +33,21 @@ export const test = base.extend({
    * - a script on the page throws an error
    * - the website responds to any request with an error (a status of 400 or above)
    * - a static file is missing
+   * - the Content Security Policy blocks something
    *
    * The problems are collected while the test runs, and reported together when it ends.
    */
-  page: async ({ page, baseURL }, use) => {
+  page: async ({ page, baseURL, cspViolations }, use) => {
     const problems = [];
     page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (
+        message.type() === 'error' &&
+        message.text().includes('Content Security Policy')
+      ) {
+        cspViolations.push(message.text());
+      }
+    });
     page.on('response', (response) => {
       if (response.url().startsWith(baseURL) && response.status() >= 400) {
         problems.push(`${response.status()} ${response.url()}`);
@@ -54,6 +68,6 @@ export const test = base.extend({
         problems.push(`${response.status()} ${url}`);
       }
     }
-    expect(problems).toEqual([]);
+    expect([...problems, ...cspViolations]).toEqual([]);
   },
 });

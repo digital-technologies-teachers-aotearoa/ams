@@ -79,6 +79,7 @@ An automated check (see [Documentation conventions](../developer/docs-convention
 | `DJANGO_SECRET_KEY` | 🔴 Required | `secret-key` | The Django secret key |
 | `DJANGO_ADMIN_URL` | 🔴 Required | `admin/` | The URL for the Django admin |
 | `DJANGO_ALLOWED_HOSTS` | ⚪ Optional | `*` | The allowed hosts for Django. Defaults to a value scoped to the AMS project's own site — set this explicitly for any real deployment, or Django will reject requests for your domain. |
+| `DJANGO_CSP_SCRIPT_SRC` | ⚪ Optional | `https://www.googletagmanager.com,https://plausible.io` | Comma-separated websites that scripts can be loaded from. Only needed if a script in the theme's Custom HTML loads more scripts, as many analytics services do. |
 | `DJANGO_EMAIL_ESP` | ⚪ Optional | `mailgun` | The email service provider to send transactional email through. One of `mailgun` (default), `postmark`, `mailtrap` |
 | `MAILGUN_API_KEY` | 🔴 Required if `DJANGO_EMAIL_ESP=mailgun` | `redacted-api-key` | The API key for Mailgun |
 | `MAILGUN_DOMAIN` | 🔴 Required if `DJANGO_EMAIL_ESP=mailgun` | `sandbox.mailgun.org` | The domain for Mailgun |

@@ -3,11 +3,16 @@
 from django.contrib import admin
 from django.contrib import messages
 from django.contrib.admin.utils import unquote
+from django.db import models
 from django.utils.translation import gettext as _
 from modeltranslation.fields import TranslationField
 from tinymce.models import HTMLField
 
 from ams.utils.html_sanitiser import find_removed_content
+
+# Use as an admin's formfield_overrides, so links typed without a scheme become HTTPS.
+# TODO: remove in Django 6.0, where this is the default.
+HTTPS_URL_FIELD_OVERRIDES = {models.URLField: {"assume_scheme": "https"}}
 
 
 def _stored_html_fields(model):

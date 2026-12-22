@@ -10,6 +10,7 @@ from ams.resources.models import Resource
 from ams.resources.models import ResourceCategory
 from ams.resources.models import ResourceComponent
 from ams.resources.models import ResourceTag
+from ams.utils.admin import HTTPS_URL_FIELD_OVERRIDES
 from ams.utils.admin import SanitisedHtmlWarningMixin
 
 
@@ -56,6 +57,7 @@ class ResourceForm(forms.ModelForm):
 
 
 class ResourceComponentInline(TranslationStackedInline):
+    formfield_overrides = HTTPS_URL_FIELD_OVERRIDES
     model = ResourceComponent
     fk_name = "resource"
     extra = 1
