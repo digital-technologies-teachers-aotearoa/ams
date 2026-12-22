@@ -4,6 +4,7 @@
 
 This page sets out what security AMS provides, what it relies on the host for, and what it doesn't protect against.
 To report a vulnerability, follow the [security policy](https://github.com/digital-technologies-teachers-aotearoa/ams/blob/main/SECURITY.md).
+For why we believe AMS meets these expectations, see the [security assurance case](../developer/assurance-case.md).
 
 ## What AMS provides
 
@@ -24,7 +25,10 @@ To report a vulnerability, follow the [security policy](https://github.com/digit
 
 With the production settings:
 
-- HTTP requests are redirected to HTTPS, and HSTS is sent.
+- HTTP requests are redirected to HTTPS, and HSTS tells browsers to only use HTTPS for the next year.
+  This includes subdomains, unless `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS` is `False`.
+- A Content Security Policy only allows scripts from the website itself, from `DJANGO_CSP_SCRIPT_SRC`, or in the theme's Custom HTML.
+  The Django admin also loads jQuery UI from Google's CDN.
 - Session and CSRF cookies are marked `Secure`, and the session cookie is `HttpOnly`.
 - Forms are protected against cross-site request forgery (CSRF).
 - Pages can't be shown in frames on other sites (`X-Frame-Options: DENY`), and browsers are told not to guess content types.
@@ -63,6 +67,7 @@ With the production settings:
 - **Two-factor sign-in isn't required** for any role, including administrators.
 - **Compromised hosting or third-party services:** AMS relies on the security of its host, database, file storage, email service provider, Xero and Discourse.
 - **Denial of service:** apart from the sign-in rate limits, AMS has no protection against floods of requests; use your platform's or CDN's protection.
-- **No Content Security Policy** header is set.
+- **Inline scripts in the CMS:** Wagtail's admin needs them, so the Content Security Policy allows them on CMS pages.
+- **Styles, images, fonts and embeds from other websites:** the Content Security Policy allows these from any HTTPS address, as administrators can add them.
 - **No encryption at rest by AMS itself:** data is stored as-is in the database and file storage, which rely on the host's encryption.
 - **Uploaded files aren't scanned for malware.**

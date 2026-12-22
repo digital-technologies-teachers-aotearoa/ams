@@ -1,5 +1,7 @@
 """Template tags for theme customization."""
 
+import re
+
 from django import template
 from django.core.cache import cache
 from django.template.loader import render_to_string
@@ -9,6 +11,8 @@ from wagtail.models import Site
 from ams.cms.models import ThemeSettings
 
 register = template.Library()
+
+SCRIPT_TAG = re.compile(r"<script(?=[\s>])", re.IGNORECASE)
 
 
 @register.filter
@@ -104,6 +108,17 @@ def theme_css(context):
     return html
 
 
+def _add_csp_nonce(html, request):
+    """Let scripts in custom HTML run under the Content Security Policy.
+
+    Runs after caching, as the nonce is different for every request.
+    """
+    nonce = getattr(request, "csp_nonce", None)
+    if not nonce:
+        return html
+    return SCRIPT_TAG.sub(f'<script nonce="{nonce}"', html)
+
+
 @register.simple_tag(takes_context=True)
 def theme_html(context):
     """Render custom HTML for injection into <head>.
@@ -132,7 +147,7 @@ def theme_html(context):
             # custom_html is raw HTML by design (see the field's warning), editable
             # only by users granted the cms.change_themesettings permission.
             # nosemgrep: python.django.security.audit.avoid-mark-safe.avoid-mark-safe
-            return mark_safe(cached_html)  # noqa: S308
+            return mark_safe(_add_csp_nonce(cached_html, request))  # noqa: S308
 
     try:
         theme_settings_obj = ThemeSettings.for_site(site)
@@ -154,4 +169,4 @@ def theme_html(context):
     # custom_html is raw HTML by design (see the field's warning), editable only by
     # users granted the cms.change_themesettings permission.
     # nosemgrep: python.django.security.audit.avoid-mark-safe.avoid-mark-safe
-    return mark_safe(html)  # noqa: S308
+    return mark_safe(_add_csp_nonce(html, request))  # noqa: S308

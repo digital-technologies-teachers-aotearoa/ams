@@ -468,3 +468,31 @@ class TestThemeTemplateTag:
             assert cache.get(version_key) == theme.cache_version
             assert cache.get(css_key) is not None
             assert "<style>" in cache.get(css_key)
+
+    def test_custom_html_scripts_get_the_nonce_of_each_request(self, site, rf):
+        """Test that the nonce isn't cached with the custom HTML."""
+        cache.clear()
+        ThemeSettings.objects.create(
+            site=site,
+            custom_html='<script async src="/a.js"></script><SCRIPT>b()</SCRIPT>',
+        )
+        template = Template("{% load theme %}{% theme_html %}")
+
+        for nonce in ("first", "second"):
+            request = rf.get("/")
+            request.csp_nonce = nonce
+            rendered = template.render(RequestContext(request))
+
+            assert rendered == (
+                f'<script nonce="{nonce}" async src="/a.js"></script>'
+                f'<script nonce="{nonce}">b()</SCRIPT>'
+            )
+
+    def test_custom_html_is_unchanged_without_a_nonce(self, site, rf):
+        """Test custom HTML when no Content Security Policy is used."""
+        cache.clear()
+        html = "<script>a()</script>"
+        ThemeSettings.objects.create(site=site, custom_html=html)
+        template = Template("{% load theme %}{% theme_html %}")
+
+        assert template.render(RequestContext(rf.get("/"))) == html

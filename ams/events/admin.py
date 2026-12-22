@@ -14,6 +14,7 @@ from ams.events.models import Region
 from ams.events.models import Series
 from ams.events.models import Session
 from ams.events.widgets import LeafletPickerWidget
+from ams.utils.admin import HTTPS_URL_FIELD_OVERRIDES
 from ams.utils.admin import SanitisedHtmlWarningMixin
 
 logger = logging.getLogger(__name__)
@@ -113,6 +114,7 @@ class LocationAdmin(
 
 
 class SessionInline(TranslationStackedInline):
+    formfield_overrides = HTTPS_URL_FIELD_OVERRIDES
     model = Session
     fk_name = "event"
     extra = 3
@@ -201,6 +203,7 @@ class EventAdmin(
     SanitisedHtmlWarningMixin,
     TabbedTranslationAdmin,
 ):
+    formfield_overrides = HTTPS_URL_FIELD_OVERRIDES
     model = Event
     inlines = [SessionInline]
     actions = [duplicate_events]

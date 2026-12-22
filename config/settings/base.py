@@ -81,6 +81,9 @@ MODELTRANSLATION_DEFAULT_LANGUAGE = "en"
 # Fixed from AVAILABLE_LANGUAGES so _en/_mi columns are always generated in
 # migrations regardless of which languages are enabled at runtime.
 MODELTRANSLATION_LANGUAGES = tuple(code for code, _ in AVAILABLE_LANGUAGES)
+# Used for the language tabs in the Django admin. The same as modeltranslation's default,
+# but set here as the Content Security Policy needs to allow it.
+JQUERY_UI_URL = "https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"
 
 # DATABASES
 # ------------------------------------------------------------------------------
@@ -383,6 +386,9 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 # https://docs.djangoproject.com/en/dev/ref/settings/#x-frame-options
 X_FRAME_OPTIONS = "DENY"
+# Extra sources that the Content Security Policy lets scripts load from, such as an
+# analytics service. The policy is only sent in production.
+CSP_SCRIPT_SRC = env.list("DJANGO_CSP_SCRIPT_SRC", default=[])
 
 # EMAIL
 # ------------------------------------------------------------------------------
@@ -493,6 +499,8 @@ WAGTAILDOCS_EXTENSIONS = [
     "zip",
 ]
 WAGTAILEMBEDS_RESPONSIVE_HTML = True
+# The same as the default, but always over HTTPS
+WAGTAIL_GRAVATAR_PROVIDER_URL = "https://www.gravatar.com/avatar"
 WAGTAILMENUS_FLAT_MENUS_HANDLE_CHOICES = (
     ("footer-1", "Footer - Column 1"),
     ("footer-2", "Footer - Column 2"),

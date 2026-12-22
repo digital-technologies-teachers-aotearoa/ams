@@ -8,6 +8,7 @@ from sentry_sdk.integrations.logging import LoggingIntegration
 from config.settings.base import *  # noqa: F403
 from config.settings.base import DATABASES
 from config.settings.base import INSTALLED_APPS
+from config.settings.base import MIDDLEWARE
 from config.settings.base import env
 
 # GENERAL
@@ -44,7 +45,7 @@ CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_NAME = "__Secure-csrftoken"
 # https://docs.djangoproject.com/en/dev/topics/security/#ssl-https
 # https://docs.djangoproject.com/en/dev/ref/settings/#secure-hsts-seconds
-SECURE_HSTS_SECONDS = 518400
+SECURE_HSTS_SECONDS = 31536000  # 1 year
 # https://docs.djangoproject.com/en/dev/ref/settings/#secure-hsts-include-subdomains
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
     "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS",
@@ -58,6 +59,11 @@ SECURE_CONTENT_TYPE_NOSNIFF = env.bool(
     default=True,
 )
 # https://docs.djangoproject.com/en/dev/ref/settings/#secure-referrer-policy
+# Send a Content Security Policy. After WhiteNoise, as static files don't need a policy
+MIDDLEWARE.insert(
+    MIDDLEWARE.index("whitenoise.middleware.WhiteNoiseMiddleware") + 1,
+    "ams.utils.middleware.content_security_policy.ContentSecurityPolicyMiddleware",
+)
 
 # EMAIL
 # ------------------------------------------------------------------------------
