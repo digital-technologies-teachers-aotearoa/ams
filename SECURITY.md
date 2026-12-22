@@ -5,6 +5,8 @@
 Only the [latest release](https://github.com/digital-technologies-teachers-aotearoa/ams/releases/latest) gets security fixes.
 If you host AMS, keep it up to date.
 
+For what security AMS provides, and what it relies on the host for, see [security expectations](https://digital-technologies-teachers-aotearoa.github.io/ams/hosting/security/).
+
 ## Reporting a vulnerability
 
 Please don't report vulnerabilities in public issues or pull requests.
