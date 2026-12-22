@@ -74,6 +74,7 @@ nav:
   - Hosting AMS:
       - hosting/index.md
       - hosting/deployment.md
+      - hosting/security.md
       - hosting/provisioning-runbook.md
       - hosting/backup-restore.md
       - hosting/xero-billing.md
