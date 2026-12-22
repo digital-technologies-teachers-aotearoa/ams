@@ -76,13 +76,13 @@
         <ul class="list-unstyled text-center mb-3">
           {% for sponsor in sponsors %}
             <li class="my-2">
-              <a href="{{ sponsor.url }}" target="_blank">
-                {% if sponsor.logo %}
-                  <img src="{{ sponsor.logo.url }}" class="img-y4" alt="{{ sponsor.name }}" />
-                {% else %}
-                  {{ sponsor.name }}
-                {% endif %}
-              </a>
+              {% if sponsor.url %}<a href="{{ sponsor.url }}" target="_blank">{% endif %}
+              {% if sponsor.logo %}
+                <img src="{{ sponsor.logo.url }}" class="img-y4" alt="{{ sponsor.name }}" />
+              {% else %}
+                {{ sponsor.name }}
+              {% endif %}
+              {% if sponsor.url %}</a>{% endif %}
             </li>
           {% endfor %}
         </ul>
@@ -175,7 +175,7 @@
       {% include "events/event_schedule.html" %}
     {% endif %}
   </div>
-  {% if locations %}
+  {% if event_markers %}
     <div class="col-12">
       <div id="event-map" data-leaflet-map></div>
     </div>

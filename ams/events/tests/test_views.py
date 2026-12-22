@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils import translation
 from django.utils.formats import date_format
 
+from ams.entities.tests.factories import EntityFactory
 from ams.events.cache import event_map_cache_key
 from ams.events.tests.factories import EventFactory
 from ams.events.tests.factories import LocationFactory
@@ -176,6 +177,35 @@ class TestEventDetailView:
         assert content.count("<p><strong>Kept</strong></p>") == 2  # noqa: PLR2004
         assert "alert(" not in content
 
+    def test_sponsor_with_url_is_linked(self, client):
+        event = EventFactory(published=True)
+        event.sponsors.add(EntityFactory(url="https://sponsor.example.com/"))
+
+        response = client.get(event.get_absolute_url())
+
+        assert 'href="https://sponsor.example.com/"' in response.content.decode()
+
+    def test_sponsor_without_url_is_not_linked(self, client):
+        event = EventFactory(published=True)
+        event.sponsors.add(EntityFactory(name="Unlinked Sponsor", url=""))
+
+        response = client.get(event.get_absolute_url())
+
+        content = response.content.decode()
+        assert "Unlinked Sponsor" in content
+        assert '<a href=""' not in content
+
+    def test_map_shown_when_location_has_coordinates(self, client):
+        event = EventFactory(published=True, locations=[LocationFactory()])
+        response = client.get(event.get_absolute_url())
+        assert "data-leaflet-map" in response.content.decode()
+
+    def test_map_hidden_when_no_location_has_coordinates(self, client):
+        location = LocationFactory(latitude=None, longitude=None)
+        event = EventFactory(published=True, locations=[location])
+        response = client.get(event.get_absolute_url())
+        assert "data-leaflet-map" not in response.content.decode()
+
     def test_unpublished_event_404(self, client):
         event = EventFactory(published=False)
         response = client.get(event.get_absolute_url(), follow=True)
@@ -197,3 +227,13 @@ class TestLocationDetailView:
         content = response.content.decode()
         assert "<p><strong>Kept</strong></p>" in content
         assert "alert(" not in content
+
+    def test_map_shown_with_coordinates(self, client):
+        location = LocationFactory()
+        response = client.get(f"/en/events/location/{location.pk}/")
+        assert "data-leaflet-map" in response.content.decode()
+
+    def test_map_hidden_without_coordinates(self, client):
+        location = LocationFactory(latitude=None, longitude=None)
+        response = client.get(f"/en/events/location/{location.pk}/")
+        assert "data-leaflet-map" not in response.content.decode()
