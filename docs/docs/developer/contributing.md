@@ -1,5 +1,8 @@
 # Contributing
 
+Everyone taking part in AMS must follow the [code of conduct](https://github.com/digital-technologies-teachers-aotearoa/ams/blob/main/CODE_OF_CONDUCT.md).
+How the project is run, and who decides what, is described in the [governance document](https://github.com/digital-technologies-teachers-aotearoa/ams/blob/main/GOVERNANCE.md).
+
 The repository has been setup for use with Dev Containers with Visual Studio Code.
 It is possible to develop the project locally, but we recommend using Dev Containers for a simplified and consistent development experience.
 
@@ -193,3 +196,17 @@ The `django-private.ini` file supports the following optional settings:
 - Keep changes focused; update docs for new features.
 - Write tests for new functionality and ensure coverage.
 - Follow Django app structure (`models.py`, `views.py`, `urls.py`, `tests/`).
+
+### Signing off your commits
+
+AMS uses the [Developer Certificate of Origin (DCO)](https://developercertificate.org/).
+By signing off a commit, you confirm that you wrote the change, or otherwise have the right to submit it under the project's [MIT License](https://github.com/digital-technologies-teachers-aotearoa/ams/blob/main/LICENSE).
+
+Sign off each commit with the `-s` flag:
+
+```bash
+git commit -s -m "fix: Describe your change"
+```
+
+This adds a `Signed-off-by` line with your name and email to the commit message.
+To sign off commits you've already made on your branch, run `git rebase --signoff main`.
