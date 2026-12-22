@@ -8,7 +8,7 @@
 &middot;
 [Request Feature](https://github.com/digital-technologies-teachers-aotearoa/ams/issues/new?template=feature_request.md)
 
-<!-- [Screenshot: Main member dashboard showing membership status and navigation] -->
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18460/badge)](https://www.bestpractices.dev/projects/18460)
 
 ## What is AMS?
 
