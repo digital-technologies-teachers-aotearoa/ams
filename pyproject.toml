@@ -66,7 +66,7 @@ dev = [
   # Code quality
   "ruff==0.17.7",
   "coverage==7.18.0",
-  "djlint==1.54.8",
+  "djlint==1.54.9",
   "pre-commit==4.7.0",
 
   # Django
