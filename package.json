@@ -28,7 +28,7 @@
     "node-sass-tilde-importer": "1.0.2",
     "playwright": "1.65.2",
     "postcss": "8.5.34",
-    "sass": "1.108.2"
+    "sass": "1.109.0"
   },
   "engines": {
     "node": "26"
