@@ -18,7 +18,7 @@ dependencies = [
   "django==5.2.20",
   "django-environ==0.14.0",
   "django-model-utils==5.0.0",
-  "django-allauth[mfa]==65.23.1",
+  "django-allauth[mfa]==65.23.2",
   "django-crispy-forms==2.7",
   "crispy-bootstrap5==2026.9",
   "django-redis==7.0.0",
@@ -64,9 +64,9 @@ dev = [
   "pytest-sugar==1.1.1",
 
   # Code quality
-  "ruff==0.17.7",
+  "ruff==0.17.8",
   "coverage==7.18.0",
-  "djlint==1.54.8",
+  "djlint==1.54.9",
   "pre-commit==4.7.0",
 
   # Django
@@ -77,7 +77,7 @@ dev = [
   "pytest-django==4.14.0",
 ]
 docs = [
-  "mkdocs-material==9.8.2",
+  "mkdocs-material==9.8.3",
   "mkdocs-glightbox==0.5.3",
   "mkdocs-macros-plugin==1.5.0",
 ]
