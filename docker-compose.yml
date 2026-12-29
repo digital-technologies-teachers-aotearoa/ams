@@ -66,7 +66,7 @@ services:
       - '3001:3001'
 
   discourse:
-    image: discourse/discourse:2026.7.6@sha256:03224e45bd979bdaf1307a6bb8df80dd8e9e9eb5cd3f4ad85d869291a35303cb
+    image: discourse/discourse:2026.7.7@sha256:7ea412cded37f8932024381596c3edc8a414ad78e5f97e55e0528fe47b74ddd8
     container_name: ams_discourse
     depends_on:
       - discourse_postgres
@@ -80,7 +80,7 @@ services:
       - ./.envs/.local/discourse.ini
 
   discourse-init:
-    image: discourse/discourse:2026.7.6@sha256:03224e45bd979bdaf1307a6bb8df80dd8e9e9eb5cd3f4ad85d869291a35303cb
+    image: discourse/discourse:2026.7.7@sha256:7ea412cded37f8932024381596c3edc8a414ad78e5f97e55e0528fe47b74ddd8
     container_name: ams_discourse-init
     depends_on:
       - discourse
